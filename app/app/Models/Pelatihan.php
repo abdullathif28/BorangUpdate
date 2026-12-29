@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
+
+class Pelatihan extends Model
+{
+    use HasFactory;
+
+    protected $table = 'pelatihan';
+
+    protected $fillable = [
+        'admin_id', 'status', 'catatan_superadmin', 'token_pendaftaran',
+        'nama_lfp', 'email_lfp', 'nama_mot', 'nba_mot', 'nama_asisten_mot', 'hp_asisten_mot',
+        'nama_pelatihan', 'penyelenggara', 'nama_ketum', 'nba_ketum',
+        // Poin 3: tanggal_pelatihan diganti tanggal_mulai + tanggal_selesai
+        'tanggal_mulai', 'tanggal_selesai',
+        'tempat_pelatihan',
+        'jumlah_materi', 'jumlah_fgd', 'jumlah_hafalan', 'jumlah_kajian', 'jumlah_games',
+    ];
+
+    protected $casts = [
+        'tanggal_mulai'   => 'date',
+        'tanggal_selesai' => 'date',
+    ];
+
+    // ===== RELASI =====
+    public function admin()
+    {
+        return $this->belongsTo(User::class, 'admin_id');
+    }
+
+    public function materi()
+    {
+        return $this->hasMany(MateriPelatihan::class);
+    }
+
+    public function fgd()
+    {
+        return $this->hasMany(FgdPelatihan::class);
+    }
+
+    public function materipelatihan()
+    {
+        return $this->hasMany(MateriPelatihan::class);
+    }
+
+    public function observasiPendalaman()
+    {
+        return $this->hasMany(ObservasiPendalaman::class);
+    }
+
+    public function pesertas()
+    {
+        return $this->hasMany(Peserta::class);
+    }
+
+    public function imamahKajian()
+    {
+        return $this->hasMany(Imamah_kajian::class);
+    }
+
+    public function games()
+    {
+        return $this->hasMany(games::class);
+    }
+
+    public function ayatPelatihan()
+    {
+        return $this->hasMany(AyatPelatihan::class);
+    }
+
+    public function subRoles()
+    {
+        return $this->hasMany(User::class, 'pelatihan_id');
+    }
+
+    // ===== STATUS HELPERS =====
+    public function isPending(): bool  { return $this->status === 'pending'; }
+    public function isAktif(): bool    { return $this->status === 'aktif'; }
+    public function isSelesai(): bool  { return $this->status === 'selesai'; }
+    public function isDitolak(): bool  { return $this->status === 'ditolak'; }
+
+    public function getStatusBadge(): string
+    {
+        return match($this->status) {
+            'pending'  => '<span class="badge bg-warning text-dark">Menunggu Konfirmasi</span>',
+            'aktif'    => '<span class="badge bg-success">Aktif</span>',
+            'selesai'  => '<span class="badge bg-secondary">Selesai</span>',
+            'ditolak'  => '<span class="badge bg-danger">Ditolak</span>',
+            default    => '<span class="badge bg-light">-</span>',
+        };
+    }
+
+    // ===== TANGGAL HELPERS (Poin 3) =====
+
+    /**
+     * Format tanggal mulai - selesai untuk ditampilkan.
+     * Contoh: "12 Mei 2026 – 15 Mei 2026"
+     * Jika bulan sama: "12 – 15 Mei 2026"
+     * Jika tanggal sama: "12 Mei 2026"
+     */
+    public function getTanggalFormatted(): string
+    {
+        if (!$this->tanggal_mulai || !$this->tanggal_selesai) {
+            return '-';
+        }
+
+        $mulai   = Carbon::parse($this->tanggal_mulai);
+        $selesai = Carbon::parse($this->tanggal_selesai);
+
+        if ($mulai->isSameDay($selesai)) {
+            return $mulai->translatedFormat('d F Y');
+        }
+
+        if ($mulai->month === $selesai->month && $mulai->year === $selesai->year) {
+            return $mulai->translatedFormat('d') . ' – ' . $selesai->translatedFormat('d F Y');
+        }
+
+        return $mulai->translatedFormat('d F Y') . ' – ' . $selesai->translatedFormat('d F Y');
+    }
+
+    /**
+     * Format singkat untuk tabel/kartu.
+     * Contoh: "12–15 Mei 2026"
+     */
+    public function getTanggalShort(): string
+    {
+        if (!$this->tanggal_mulai || !$this->tanggal_selesai) {
+            return '-';
+        }
+
+        $mulai   = Carbon::parse($this->tanggal_mulai);
+        $selesai = Carbon::parse($this->tanggal_selesai);
+
+        if ($mulai->isSameDay($selesai)) {
+            return $mulai->format('d M Y');
+        }
+
+        if ($mulai->month === $selesai->month && $mulai->year === $selesai->year) {
+            return $mulai->format('d') . '–' . $selesai->format('d M Y');
+        }
+
+        return $mulai->format('d M Y') . ' – ' . $selesai->format('d M Y');
+    }
+
+    /**
+     * Generate unique token pendaftaran
+     */
+    public static function generateToken(): string
+    {
+        $attempts = 0;
+        do {
+            if (++$attempts > 20) {
+                $token = strtoupper(\Illuminate\Support\Str::random(12));
+                break;
+            }
+            $token = strtoupper(\Illuminate\Support\Str::random(8));
+        } while (self::where('token_pendaftaran', $token)->exists());
+
+        return $token;
+    }
+}

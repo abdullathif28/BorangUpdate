@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\MateriPelatihan;
+use App\Models\AyatPelatihan;
+use App\Models\Peserta;
+use Barryvdh\DomPDF\Facade\Pdf;
+
+class SyahadahController extends Controller
+{
+    /**
+     * Kumpulkan semua data nilai untuk satu peserta.
+     * Dipakai bersama oleh export() dan preview().
+     */
+    private function buildData(int $pesertaId): array
+    {
+        $peserta = Peserta::with([
+            'pelatihan',
+            'hafalanNilai',
+            'kultum',
+            'observasiProses',
+            'observasiPendalaman',
+            'observasiImamah',
+            'observasiGames',
+        ])->findOrFail($pesertaId);
+
+        $pelatihan  = $peserta->pelatihan;
+        $materiList = $pelatihan
+            ? MateriPelatihan::where('pelatihan_id', $pelatihan->id)->get()
+            : collect();
+
+        $nilaiHafalan    = $peserta->hafalanScore();
+        $nilaiObsProses  = $peserta->observasiProsesAverage() ?? 0;
+        $nilaiPendalaman = $peserta->observasiPendalamanAverage() ?? 0;
+        $nilaiImamah     = $peserta->observasiImamahAverage() ?? 0;
+        $nilaiGames      = $peserta->observasiGamesAverage() ?? 0;
+        $nilaiPretest    = $peserta->pretest ?? 0;
+        $nilaiPosttest   = $peserta->posttest ?? 0;
+
+        $nilaiKultum = 0;
+        if ($peserta->kultum->isNotEmpty()) {
+            $k = $peserta->kultum->first();
+            $nilaiKultum = round(($k->penguasaan_materi + $k->kesesuaian_tema + $k->kefasihan + $k->adab_sikap + $k->daya_tarik) / 5, 1);
+        }
+
+        $rataRata   = $peserta->averageRaportScore();
+        $predikat   = $peserta->predikatRaport();
+        $keterangan = $peserta->keteranganBimbingan();
+
+        // Jumlah ayat untuk info hafalan
+        $totalAyat   = $pelatihan ? AyatPelatihan::where('pelatihan_id', $pelatihan->id)->count() : 0;
+        $hafalAyat   = $peserta->hafalanNilai->where('hafal', true)->count();
+
+        return compact(
+            'peserta', 'pelatihan', 'materiList',
+            'nilaiHafalan', 'nilaiObsProses', 'nilaiPendalaman',
+            'nilaiImamah', 'nilaiGames', 'nilaiKultum',
+            'nilaiPretest', 'nilaiPosttest',
+            'rataRata', 'predikat', 'keterangan',
+            'totalAyat', 'hafalAyat'
+        );
+    }
+
+    public function export($peserta_id)
+    {
+        $data = $this->buildData((int) $peserta_id);
+
+        $pdf = Pdf::loadView('syahadah.certificate', $data)
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->download("syahadah_{$data['peserta']->nama}.pdf");
+    }
+
+    public function preview($peserta_id)
+    {
+        return view('syahadah.certificate', $this->buildData((int) $peserta_id));
+    }
+}
