@@ -120,6 +120,7 @@
                         </div>
                     </div>
                     <button type="submit" class="btn-submit"><i class="fas fa-sign-in-alt"></i> Masuk</button>
+                    <div style="text-align:center;margin-top:16px;font-size:14px"><a href="{{ route('reset-password') }}" style="color:#0f4c81;font-weight:600;text-decoration:none">Lupa password?</a></div>
                 </form>
             </div>
             

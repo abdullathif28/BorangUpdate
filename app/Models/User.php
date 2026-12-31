@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -22,6 +24,41 @@ class User extends Authenticatable
     protected $hidden = ['password', 'remember_token'];
 
     protected $casts = ['email_verified_at' => 'datetime'];
+
+    /**
+     * Setiap kali email diganti, statusnya kembali "belum terverifikasi".
+     */
+    protected static function booted(): void
+    {
+        static::updating(function (User $user) {
+            if ($user->isDirty('email') && !$user->isDirty('email_verified_at')) {
+                $user->email_verified_at = null;
+            }
+        });
+    }
+
+    /**
+     * Ganti password lalu keluarkan akun ini dari perangkat lain.
+     */
+    public function gantiPassword(string $passwordBaru, ?string $kecualiSession = null): void
+    {
+        $this->forceFill([
+            'password'       => $passwordBaru, // di-hash otomatis oleh setPasswordAttribute
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))
+                ->where('user_id', $this->id)
+                ->when($kecualiSession, fn ($q) => $q->where('id', '!=', $kecualiSession))
+                ->delete();
+        }
+    }
+
+    public function emailTerverifikasi(): bool
+    {
+        return $this->email_verified_at !== null;
+    }
 
     public function setPasswordAttribute($value)
     {

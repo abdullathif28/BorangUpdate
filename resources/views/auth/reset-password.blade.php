@@ -1,58 +1,47 @@
-@extends('layouts.admin')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lupa Password - BorangDigital IPM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f4c81 0%, #1a6bb5 60%); padding: 20px; }
+        .box { width: 100%; max-width: 460px; background: #f8fafc; border-radius: 16px; padding: 36px 32px; }
+        h1 { font-size: 24px; font-weight: 800; color: #0f4c81; margin-bottom: 8px; }
+        .sub { font-size: 14px; color: #64748b; line-height: 1.6; margin-bottom: 24px; overflow-wrap: anywhere; }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px; }
+        input { width: 100%; padding: 13px 16px; border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 16px; background: #fff; font-family: inherit; }
+        input:focus { outline: none; border-color: #0f4c81; box-shadow: 0 0 0 3px rgba(15,76,129,0.15); }
+        .kode { text-align: center; font-size: 24px; font-weight: 800; letter-spacing: 8px; color: #0f4c81; }
+        .err { color: #b91c1c; font-size: 13px; margin-top: 6px; }
+        button.utama { width: 100%; padding: 14px; background: #0f4c81; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        button.utama:hover { background: #1a6bb5; }
+        .alert { padding: 13px 16px; border-radius: 10px; font-size: 14px; line-height: 1.5; margin-bottom: 20px; background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+        .catatan { font-size: 13px; color: #64748b; line-height: 1.6; margin-top: 18px; }
+        .link { text-align: center; margin-top: 20px; font-size: 14px; }
+        .link a { color: #0f4c81; font-weight: 600; text-decoration: none; }
+    </style>
+</head>
+<body>
+<main class="box">
+    <h1>Lupa password</h1>
+    <p class="sub">Masukkan email akun Anda. Kami kirim kode 6 angka untuk membuat password baru.</p>
 
-@section('content')
-    <div class="container position-sticky z-index-sticky top-0">
-        <div class="row">
-            <div class="col-12">
-                @include('layouts.navbars.guest.navbar')
-            </div>
+    <form method="POST" action="{{ route('reset.perform') }}">
+        @csrf
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="email" required autofocus>
+            @error('email')<div class="err">{{ $message }}</div>@enderror
         </div>
-    </div>
-    <main class="main-content  mt-0">
-        <section>
-            <div class="page-header min-vh-100">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-xl-4 col-lg-5 col-md-7 d-flex flex-column mx-lg-0 mx-auto">
-                            <div class="card card-plain">
-                                <div class="card-header text-start">
-                                    <h4 class="font-weight-bolder">Reset your password</h4>
-                                    <p class="mb-0">Enter your email and please wait a few seconds</p>
-                                </div>
-                                <div class="card-body">
-                                    <form role="form" method="POST" action="{{ route('reset.perform') }}">
-                                        @csrf
-                                        @method('post')
-                                        <div class="flex flex-col mb-3">
-                                            <input type="email" name="email" class="form-control form-control-lg" placeholder="Email" value="{{ old('email') }}" aria-label="Email">
-                                            @error('email') <p class="text-danger text-xs pt-1"> {{$message}} </p>@enderror
-                                        </div>
-                                        <div class="text-center">
-                                            <button type="submit" class="btn btn-lg btn-primary btn-lg w-100 mt-4 mb-0">Send Reset Link</button>
-                                        </div>
-                                    </form>
-                                </div>
-                                <div id="alert">
-                                    @include('components.alert')
-                                </div>
-                            </div>
-                        </div>
-                        <div
-                            class="col-6 d-lg-flex d-none h-100 my-auto pe-0 position-absolute top-0 end-0 text-center justify-content-center flex-column">
-                            <div class="position-relative bg-gradient-primary h-100 m-3 px-7 border-radius-lg d-flex flex-column justify-content-center overflow-hidden"
-                                style="background-image: url('https://raw.githubusercontent.com/creativetimofficial/public-assets/master/argon-dashboard-pro/assets/img/signin-ill.jpg');
-                                        background-size: cover;">
-                                <span class="mask bg-gradient-primary opacity-6"></span>
-                                <h4 class="mt-5 text-white font-weight-bolder position-relative">"Attention is the new
-                                    currency"</h4>
-                                <p class="text-white position-relative">The more effortless the writing looks, the more
-                                    effort the writer actually put into the process.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-@endsection
+        <button type="submit" class="utama">Kirim kode</button>
+    </form>
 
+    <p class="catatan">Kode hanya dikirim ke email yang sudah terverifikasi. Kalau email Anda belum pernah diverifikasi atau sudah tidak aktif, minta Super Admin mereset password Anda.</p>
+    <div class="link"><a href="{{ route('login') }}">Kembali ke halaman masuk</a></div>
+</main>
+</body>
+</html>

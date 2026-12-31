@@ -6,6 +6,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class FreshInstallSeeder extends Seeder
 {
@@ -20,6 +21,18 @@ class FreshInstallSeeder extends Seeder
      */
     public function run(): void
     {
+        // PENGAMAN: seeder ini menghapus SEMUA data. Kalau database sudah terisi,
+        // hanya lanjut jika orangnya mengetik kalimat konfirmasi.
+        if (DB::table('users')->exists() || DB::table('pelatihan')->exists()) {
+            $this->command->error('Database ini sudah berisi data. Melanjutkan akan MENGHAPUS SEMUA akun, pelatihan, peserta, dan nilai.');
+            if ($this->command->ask('Ketik HAPUS SEMUA DATA untuk melanjutkan') !== 'HAPUS SEMUA DATA') {
+                $this->command->info('Dibatalkan. Tidak ada data yang dihapus.');
+                return;
+            }
+        }
+
+        $passwordAwal = Str::random(16);
+
         $this->command->info('🧹 Membersihkan semua data lama...');
 
         // Nonaktifkan foreign key check sementara
@@ -30,6 +43,9 @@ class FreshInstallSeeder extends Seeder
         // =========================================================
 
         // Borang / observasi (child paling dalam)
+        if (Schema::hasTable('otp_codes')) {
+            DB::table('otp_codes')->truncate();
+        }
         DB::table('hafalan_nilai')->truncate();
         DB::table('hafalan')->truncate();
         DB::table('hafalan_pelatihan')->truncate();
@@ -74,7 +90,7 @@ class FreshInstallSeeder extends Seeder
             'name'       => 'Super Admin',
             'username'   => 'superadmin',
             'email'      => 'superadmin@borangdigital.id',
-            'password'   => Hash::make('superadmin123'),
+            'password'   => Hash::make($passwordAwal),
             'role'       => 'superadmin',
             'status'     => 'approved',
             'created_at' => now(),
@@ -87,7 +103,7 @@ class FreshInstallSeeder extends Seeder
         $this->command->info('');
         $this->command->info('✅ Fresh install selesai! Akun Superadmin:');
         $this->command->info('   Email    : superadmin@borangdigital.id');
-        $this->command->info('   Password : superadmin123');
+        $this->command->info('   Password : ' . $passwordAwal);
         $this->command->info('');
         $this->command->warn('⚠️  Segera ganti password Superadmin setelah login pertama!');
     }

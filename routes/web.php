@@ -7,7 +7,6 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\ResetPassword;
-use App\Http\Controllers\ChangePassword;
 use App\Http\Controllers\PesertaController;
 use App\Http\Controllers\HafalanController;
 use App\Http\Controllers\PelatihanController;
@@ -23,6 +22,7 @@ use App\Http\Controllers\ObservasiPendalamanController;
 use App\Http\Controllers\RekapitulasiController;
 use App\Http\Controllers\SyahadahController;
 use App\Http\Controllers\Superadmin\SuperadminController;
+use App\Http\Controllers\Superadmin\ResetPasswordAdminController;
 use App\Http\Controllers\Admin\AdminController;
 
 // Root redirect
@@ -40,8 +40,9 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'login'])->name('login.perform');
     Route::get('/reset-password', [ResetPassword::class, 'show'])->name('reset-password');
     Route::post('/reset-password', [ResetPassword::class, 'send'])->name('reset.perform');
-    Route::get('/change-password', [ChangePassword::class, 'show'])->name('change-password');
-    Route::post('/change-password', [ChangePassword::class, 'update'])->name('change.perform');
+    // Lupa password dengan OTP (menggantikan /change-password yang tidak aman)
+    Route::get('/reset-password/kode', [ResetPassword::class, 'formOtp'])->name('reset-password.otp');
+    Route::post('/reset-password/kode', [ResetPassword::class, 'update'])->name('reset-password.update');
 
     // Form publik peserta — dengan token pelatihan
     Route::get('/daftar-peserta', [PesertaController::class, 'formPublik'])->name('daftar-peserta');
@@ -55,9 +56,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [HomeController::class, 'index'])->name('home');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-    // Profile
-    Route::get('/profile', [UserProfileController::class, 'show'])->name('profile');
-    Route::post('/profile', [UserProfileController::class, 'update'])->name('profile.update');
+    // Akun Saya: ganti password dan verifikasi email (Admin & Super Admin)
+    Route::middleware('role:admin,superadmin')->group(function () {
+        Route::get('/profile', [UserProfileController::class, 'show'])->name('profile');
+        Route::post('/profile', [UserProfileController::class, 'updatePassword'])->name('profile.update');
+        Route::post('/profile/email', [UserProfileController::class, 'kirimKodeEmail'])->name('profile.email.kirim');
+        Route::post('/profile/email/verifikasi', [UserProfileController::class, 'verifikasiEmail'])->name('profile.email.verifikasi');
+        Route::post('/profile/email/batal', [UserProfileController::class, 'batalEmail'])->name('profile.email.batal');
+    });
 
     // Set pelatihan aktif (semua role yang login)
     Route::post('/pelatihan-aktif', [PelatihanContextController::class, 'setAktif'])->name('pelatihan.set-aktif');
@@ -75,6 +81,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('/admin/{id}/approve', [SuperadminController::class, 'adminApprove'])->name('admin.approve');
         Route::patch('/admin/{id}/reject', [SuperadminController::class, 'adminReject'])->name('admin.reject');
         Route::delete('/admin/{id}', [SuperadminController::class, 'adminDestroy'])->name('admin.destroy');
+        Route::patch('/admin/{id}/reset-password', ResetPasswordAdminController::class)->name('admin.reset-password');
 
         // Pelatihan management
         Route::get('/pelatihan', [SuperadminController::class, 'pelatihanIndex'])->name('pelatihan.index');

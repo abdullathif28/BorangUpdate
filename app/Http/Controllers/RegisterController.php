@@ -19,7 +19,14 @@ class RegisterController extends Controller
             'nama_pimpinan'    => 'required|string|max:255',
             'tingkat_pimpinan' => 'required|in:Wilayah,Daerah',
             'nama_ketum'       => 'required|string|max:255',
-            'email'            => 'required|email|unique:users',
+            'email'            => ['required', 'email', 'max:255', 'unique:users', function ($attribute, $value, $fail) {
+                // Tolak domain email yang tidak ada, misalnya admin@asalasalan.xyz
+                $domain = substr(strrchr($value, '@') ?: '', 1);
+                if ($domain !== '' && function_exists('checkdnsrr')
+                    && !checkdnsrr($domain . '.', 'MX') && !checkdnsrr($domain . '.', 'A')) {
+                    $fail('Domain email tidak ditemukan. Gunakan email aktif, karena dipakai untuk lupa password.');
+                }
+            }],
             'nomor_hp'         => 'required|string|max:20',
             'jumlah_cabang'    => 'required|integer|min:1',
             'password'         => 'required|min:8|confirmed',

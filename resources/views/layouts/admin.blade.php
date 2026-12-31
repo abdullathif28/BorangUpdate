@@ -500,6 +500,14 @@
                     <div class="nav-icon"><i class="fas fa-user-tag"></i></div> Tim Penilai
                 </a>
             </div>
+            @if(in_array(auth()->user()->role ?? '', ['admin', 'superadmin']))
+            <div class="nav-section-title">Akun</div>
+            <div class="nav-item">
+                <a href="{{ route('profile') }}" class="{{ request()->routeIs('profile') ? 'active' : '' }}">
+                    <div class="nav-icon"><i class="fas fa-user-shield"></i></div> <span>Akun Saya</span>
+                </a>
+            </div>
+            @endif
         </nav>
         
         <div class="sidebar-footer">
@@ -553,6 +561,8 @@
                 <div>{{ session('warning') }}</div>
             </div>
         @endif
+
+        @include('components.banner-email')
 
         @yield('content')
     </main>

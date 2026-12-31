@@ -486,6 +486,12 @@
                     <div class="nav-icon"><i class="fas fa-users-viewfinder"></i></div> <span>Semua User</span>
                 </a>
             </div>
+            <div class="nav-section-title">Akun</div>
+            <div class="nav-item">
+                <a href="{{ route('profile') }}" class="{{ request()->routeIs('profile') ? 'active' : '' }}">
+                    <div class="nav-icon"><i class="fas fa-user-shield"></i></div> <span>Akun Saya</span>
+                </a>
+            </div>
         </nav>
         
         <!-- Sidebar User Card Profile -->
@@ -536,6 +542,8 @@
                 <span>{{ session('error') }}</span>
             </div>
         @endif
+
+        @include('components.banner-email')
 
         @yield('content')
     </main>
