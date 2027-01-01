@@ -7,13 +7,14 @@ use App\Models\Notulensi;
 use App\Models\NotulensiPertanyaan;
 use App\Models\Pelatihan;
 use App\Models\MateriPelatihan;
+use App\Traits\AksesPelatihan;
 use App\Traits\PelatihanContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class NotulensiController extends Controller
 {
-    use PelatihanContext;
+    use PelatihanContext, AksesPelatihan;
 
     public function index()
     {
@@ -74,6 +75,11 @@ class NotulensiController extends Controller
             abort(403);
         }
 
+        // Materinya harus dari pelatihan yang sama
+        if (!MateriPelatihan::where('id', $request->materi_id)->where('pelatihan_id', $pelatihan->id)->exists()) {
+            return redirect()->back()->withInput()->withErrors(['materi_id' => 'Materi ini bukan bagian dari pelatihan yang dipilih.']);
+        }
+
         $notulensi = Notulensi::create($request->only([
             'pelatihan_id', 'materi_id', 'pengampu', 'moderator', 'notulis',
             'tanggal', 'waktu_mulai', 'waktu_selesai', 'jumlah_peserta',
@@ -98,13 +104,14 @@ class NotulensiController extends Controller
     public function show($id)
     {
         $notulensi = Notulensi::with(['pelatihan', 'materi', 'notulensi_pertanyaan'])->findOrFail($id);
+        $this->pastikanAksesPelatihan($notulensi->pelatihan);
         return view('notulensi.show', compact('notulensi'));
     }
 
     public function update(Request $request, $id)
     {
         $notulensi = Notulensi::with('pelatihan')->findOrFail($id);
-        $this->authorizeNotulensi($notulensi);
+        $this->pastikanAksesPelatihan($notulensi->pelatihan);
         $notulensi->update($request->only([
             'pengampu', 'moderator', 'notulis', 'tanggal', 'waktu_mulai',
             'waktu_selesai', 'jumlah_peserta', 'kondisi_peserta',
@@ -113,9 +120,9 @@ class NotulensiController extends Controller
 
         if ($request->pertanyaan) {
             foreach ($request->pertanyaan as $pid => $pertanyaan) {
-                NotulensiPertanyaan::where('id', $pid)->update([
-                    'pertanyaan' => $pertanyaan,
-                    'jawaban'    => $request->jawaban[$pid] ?? null,
+                NotulensiPertanyaan::where('id', $pid)->where('notulensi_id', $notulensi->id)->update([
+                    'pertanyaan' => $pertanyaan ?? '',
+                    'jawaban'    => $request->jawaban[$pid] ?? '', // kolomnya tidak boleh NULL
                 ]);
             }
         }
@@ -126,23 +133,15 @@ class NotulensiController extends Controller
     public function destroy($id)
     {
         $notulensi = Notulensi::with('pelatihan')->findOrFail($id);
-        $this->authorizeNotulensi($notulensi);
+        $this->pastikanAksesPelatihan($notulensi->pelatihan);
         $notulensi->delete();
         return redirect()->route('notulensi.index')->with('success', 'Notulensi berhasil dihapus.');
-    }
-
-    private function authorizeNotulensi(Notulensi $notulensi): void
-    {
-        $user = \Illuminate\Support\Facades\Auth::user();
-        if ($user->isSuperadmin()) return;
-        if ($notulensi->pelatihan && $notulensi->pelatihan->admin_id !== $user->getEffectiveAdminId()) {
-            abort(403, 'Anda tidak memiliki akses ke notulensi ini.');
-        }
     }
 
     public function exportPdf($id)
     {
         $notulensi = Notulensi::with(['pelatihan', 'materi', 'notulensi_pertanyaan'])->findOrFail($id);
+        $this->pastikanAksesPelatihan($notulensi->pelatihan);
         $pdf = Pdf::loadView('notulensi.pdf', compact('notulensi'));
         return $pdf->download('notulensi-' . $notulensi->id . '.pdf');
     }

@@ -7,12 +7,13 @@ use App\Models\Pasca;
 use App\Models\Peserta;
 use App\Models\Materi;
 use App\Models\MateriPelatihan;
+use App\Traits\AksesPelatihan;
 use App\Traits\PelatihanContext;
 use Illuminate\Http\Request;
 
 class ObservasiPascaController extends Controller
 {
-    use PelatihanContext;
+    use PelatihanContext, AksesPelatihan;
 
     public function index()
     {
@@ -41,7 +42,12 @@ class ObservasiPascaController extends Controller
         'kognitif' => 'required|array',
     ]);
 
+    $peserta = Peserta::with('pelatihan')->find($request->peserta_id);
+    $this->pastikanAksesPeserta($peserta);
+    $materiSah = MateriPelatihan::where('pelatihan_id', $peserta->pelatihan_id)->pluck('id')->all();
+
     foreach ($request->afektif as $materiId => $afektifChecks) {
+        if (!in_array((int) $materiId, $materiSah)) continue; // bukan materi pelatihan ini
         // Skor berdasarkan jumlah centang + base nilai 4
         $afektifScore = 4 + count($afektifChecks ?? []);
         $psikomotorikScore = 4 + count($request->psikomotorik[$materiId] ?? []);

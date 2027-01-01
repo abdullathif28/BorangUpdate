@@ -6,13 +6,14 @@ use App\Models\Absensi;
 use App\Models\games;
 use App\Models\Observasi_games;
 use App\Models\Peserta;
+use App\Traits\AksesPelatihan;
 use App\Traits\PelatihanContext;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
 class ObservasigamesController extends Controller
 {
-    use PelatihanContext;
+    use PelatihanContext, AksesPelatihan;
 
     public function index()
     {
@@ -59,36 +60,30 @@ class ObservasigamesController extends Controller
             'nilai'    => 'nullable|array',
         ]);
 
-        // Security: verify submitted games_id belongs to active pelatihan
-        $pelatihan = $this->getActivePelatihan();
-        if ($pelatihan) {
-            $valid = \App\Models\games::where('id', $request->games_id)
-                ->where('pelatihan_id', $pelatihan->id)->exists();
-            if (!$valid) {
-                return back()->with('error', 'Data tidak valid untuk pelatihan ini.');
-            }
+        // Keamanan: yang dinilai harus dari pelatihan milik pengguna ini
+        $item = \App\Models\games::findOrFail($request->games_id);
+        if (!$this->bolehAksesPelatihan(\App\Models\Pelatihan::find($item->pelatihan_id))) {
+            return back()->with('error', 'Data tidak valid untuk pelatihan ini.');
         }
 
         if ($request->has('absensi')) {
-            foreach ($request->input('absensi') as $materiId => $pesertaAbsensi) {
-                foreach ($pesertaAbsensi as $pesertaId => $isHadir) {
-                    $peserta = Peserta::find($pesertaId);
-                    Absensi::updateOrCreate(
-                        ['materi_id' => $materiId, 'peserta_id' => $pesertaId, 'kategori' => 'games'],
-                        ['hadir' => $isHadir, 'peserta_nama' => $peserta?->nama ?? 'TIDAK DIKETAHUI']
-                    );
+            // Peserta atau item di luar pelatihan ini diabaikan
+            foreach ($this->isianBorangSah(\App\Models\games::class, (int) $item->pelatihan_id, $request->input('absensi')) as [$materiId, $pesertaId, $namaPeserta, $isHadir]) {
+                Absensi::updateOrCreate(
+                    ['materi_id' => $materiId, 'peserta_id' => $pesertaId, 'kategori' => 'games'],
+                    ['hadir' => $isHadir, 'peserta_nama' => $namaPeserta]
+                );
 
-                    $aspek_nilai = $request->input("nilai.{$materiId}.{$pesertaId}", []);
-                    
-                    $afektif      = isset($aspek_nilai['afektif']) ? count($aspek_nilai['afektif']) * 10 : 0;
-                    $kognitif     = isset($aspek_nilai['kognitif']) ? count($aspek_nilai['kognitif']) * 10 : 0;
-                    $psikomotorik = isset($aspek_nilai['psikomotorik']) ? count($aspek_nilai['psikomotorik']) * 10 : 0;
+                $aspek_nilai = $request->input("nilai.{$materiId}.{$pesertaId}", []);
+                
+                $afektif      = isset($aspek_nilai['afektif']) ? count($aspek_nilai['afektif']) * 10 : 0;
+                $kognitif     = isset($aspek_nilai['kognitif']) ? count($aspek_nilai['kognitif']) * 10 : 0;
+                $psikomotorik = isset($aspek_nilai['psikomotorik']) ? count($aspek_nilai['psikomotorik']) * 10 : 0;
 
-                    Observasi_games::updateOrCreate(
-                        ['games_id' => $materiId, 'peserta_id' => $pesertaId],
-                        ['afektif' => $afektif, 'kognitif' => $kognitif, 'psikomotorik' => $psikomotorik, 'jumlah' => $afektif + $kognitif + $psikomotorik]
-                    );
-                }
+                Observasi_games::updateOrCreate(
+                    ['games_id' => $materiId, 'peserta_id' => $pesertaId],
+                    ['afektif' => $afektif, 'kognitif' => $kognitif, 'psikomotorik' => $psikomotorik, 'jumlah' => $afektif + $kognitif + $psikomotorik]
+                );
             }
         }
 

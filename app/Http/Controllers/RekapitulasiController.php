@@ -9,13 +9,14 @@ use App\Models\Pelatihan;
 use App\Models\Peserta;
 use App\Models\AyatPelatihan;
 use App\Models\ObservasiPendalaman;
+use App\Traits\AksesPelatihan;
 use App\Traits\PelatihanContext;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class RekapitulasiController extends Controller
 {
-    use PelatihanContext;
+    use PelatihanContext, AksesPelatihan;
 
     public function index()
     {
@@ -57,10 +58,10 @@ class RekapitulasiController extends Controller
             $p->hafalan_score            = $p->hafalanScore();
 
             $totalObservasi =
-                $p->observasiProses->sum(fn($o) => $o->afektif + $o->psikomotorik + $o->kognitif) +
-                $p->observasiPendalaman->sum(fn($o) => $o->afektif + $o->psikomotorik + $o->kognitif) +
-                $p->observasiImamah->sum(fn($o) => $o->afektif + $o->psikomotorik + $o->kognitif) +
-                $p->observasiGames->sum(fn($o) => $o->afektif + $o->psikomotorik + $o->kognitif);
+                $p->observasi_proses_sum +
+                $p->observasi_pendalaman_sum +
+                $p->observasi_imamah_sum +
+                $p->observasi_games_sum;
 
             $p->nilai_akhir =
                 ($p->pretest ?? 0) +
@@ -68,19 +69,15 @@ class RekapitulasiController extends Controller
                 $p->hafalan_score +
                 $totalObservasi;
 
-            $totalMateri =
-                count($materiList) +
-                count($materiList) + // Karena pendalaman juga menggunakan materiList di view
-                count($imamahList) +
-                count($gamesList);
-            
+            // Perbaiki inkonsistensi: pakai rumus yang sama di index() dan exportRanking()
+            $totalMateri = (count($materiList) * 2) + count($imamahList) + count($gamesList);
             $p->rata_akhir = round($p->nilai_akhir / ($totalMateri + 3), 2);
 
             $p->predikat_akhir = 'E';
-            if ($p->rata_akhir >= 90) $p->predikat_akhir = 'A';
-            elseif ($p->rata_akhir >= 75) $p->predikat_akhir = 'B';
-            elseif ($p->rata_akhir >= 65) $p->predikat_akhir = 'C';
-            elseif ($p->rata_akhir >= 55) $p->predikat_akhir = 'D';
+            if ($p->rata_akhir >= 90)      $p->predikat_akhir = 'A';
+            elseif ($p->rata_akhir >= 75)  $p->predikat_akhir = 'B';
+            elseif ($p->rata_akhir >= 65)  $p->predikat_akhir = 'C';
+            elseif ($p->rata_akhir >= 55)  $p->predikat_akhir = 'D';
 
             return $p;
         });
@@ -99,8 +96,9 @@ class RekapitulasiController extends Controller
         }
 
         foreach ($request->pretest as $id => $nilaiPre) {
-            $peserta = Peserta::find($id);
-            if ($peserta) {
+            $peserta = Peserta::with('pelatihan')->find($id);
+            // Hanya peserta dari pelatihan milik sendiri yang boleh diubah
+            if ($peserta && $this->bolehAksesPelatihan($peserta->pelatihan)) {
                 $peserta->pretest  = is_numeric($nilaiPre) ? (float) $nilaiPre : 0;
                 $peserta->posttest = is_numeric($request->posttest[$id] ?? null) ? (float) $request->posttest[$id] : 0;
                 $peserta->save();
@@ -125,9 +123,9 @@ class RekapitulasiController extends Controller
             'hafalanNilai',
         ])->where('pelatihan_id', $pelatihan->id)->get();
 
-        $materiList = \App\Models\MateriPelatihan::where('pelatihan_id', $pelatihan->id)->get();
-        $imamahList = \App\Models\Imamah_kajian::where('pelatihan_id', $pelatihan->id)->get();
-        $gamesList  = \App\Models\games::where('pelatihan_id', $pelatihan->id)->get();
+        $materiList = MateriPelatihan::where('pelatihan_id', $pelatihan->id)->get();
+        $imamahList = Imamah_kajian::where('pelatihan_id', $pelatihan->id)->get();
+        $gamesList  = games::where('pelatihan_id', $pelatihan->id)->get();
 
         $peserta->map(function ($p) use ($materiList, $imamahList, $gamesList) {
             $p->hafalan_score = $p->hafalanScore();
@@ -139,14 +137,15 @@ class RekapitulasiController extends Controller
 
             $p->nilai_akhir = ($p->pretest ?? 0) + ($p->posttest ?? 0) + $p->hafalan_score + $totalObservasi;
 
+            // Rumus konsisten dengan index()
             $totalMateri = (count($materiList) * 2) + count($imamahList) + count($gamesList);
             $p->rata_akhir = round($p->nilai_akhir / ($totalMateri + 3), 2);
 
             $p->predikat_akhir = 'E';
-            if ($p->rata_akhir >= 90) $p->predikat_akhir = 'A';
-            elseif ($p->rata_akhir >= 75) $p->predikat_akhir = 'B';
-            elseif ($p->rata_akhir >= 65) $p->predikat_akhir = 'C';
-            elseif ($p->rata_akhir >= 55) $p->predikat_akhir = 'D';
+            if ($p->rata_akhir >= 90)      $p->predikat_akhir = 'A';
+            elseif ($p->rata_akhir >= 75)  $p->predikat_akhir = 'B';
+            elseif ($p->rata_akhir >= 65)  $p->predikat_akhir = 'C';
+            elseif ($p->rata_akhir >= 55)  $p->predikat_akhir = 'D';
 
             return $p;
         });
@@ -159,7 +158,6 @@ class RekapitulasiController extends Controller
 
     public function exportRaport($id)
     {
-        $pelatihan = $this->getActivePelatihan();
         $peserta   = Peserta::with([
             'pelatihan',
             'observasiProses',
@@ -167,43 +165,27 @@ class RekapitulasiController extends Controller
             'observasiImamah',
             'observasiGames',
             'hafalanNilai.ayatPelatihan',
+            'kultum',
         ])->findOrFail($id);
 
+        $this->pastikanAksesPeserta($peserta);
+
+        // Selalu pakai pelatihan milik peserta itu sendiri, bukan pelatihan yang sedang dipilih
+        $pelatihan = $peserta->pelatihan;
         if (!$pelatihan) {
-            $pelatihan = $peserta->pelatihan;
+            return response()->view('pesan', [
+                'judul' => 'Raport belum bisa dibuat',
+                'isi'   => 'Peserta ini belum terhubung ke pelatihan mana pun, jadi nama, tanggal, dan tempat pelatihannya belum ada.',
+            ], 404);
         }
 
         $materiList   = $pelatihan ? MateriPelatihan::where('pelatihan_id', $pelatihan->id)->get() : collect();
+        // Poin 5: nilaiHafalan diteruskan ke view raport
         $nilaiHafalan = $peserta->hafalanScore();
 
-        $total = ($peserta->pretest ?? 0)
-            + ($peserta->posttest ?? 0)
-            + ($peserta->observasiProsesAverage() ?? 0)
-            + ($peserta->observasiPendalamanAverage() ?? 0)
-            + ($peserta->observasiImamahAverage() ?? 0)
-            + ($peserta->observasiGamesAverage() ?? 0)
-            + $nilaiHafalan;
-
-        $jumlahKomponen = 7;
-        $rata           = round($total / $jumlahKomponen, 2);
-        $predikat       = match(true) {
-            $rata >= 85 => 'A',
-            $rata >= 75 => 'B',
-            $rata >= 65 => 'C',
-            default     => 'D',
-        };
-        $keterangan = match($predikat) {
-            'A' => 'Istimewa',
-            'B' => 'Baik',
-            'C' => 'Cukup',
-            default => 'Perlu Bimbingan',
-        };
-
-        $peserta->rata       = $rata;
-        $peserta->predikat   = $predikat;
-        $peserta->keterangan = $keterangan;
-
-        $pdf = Pdf::loadView('rekapitulasi.raport', compact('peserta', 'materiList', 'pelatihan', 'nilaiHafalan'));
+        $pdf = Pdf::loadView('rekapitulasi.raport', compact(
+            'peserta', 'materiList', 'pelatihan', 'nilaiHafalan'
+        ));
         return $pdf->download("raport_{$peserta->nama}.pdf");
     }
 }

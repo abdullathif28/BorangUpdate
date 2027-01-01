@@ -6,12 +6,13 @@ use App\Models\AyatPelatihan;
 use App\Models\HafalanNilai;
 use App\Models\Peserta;
 use App\Models\Pelatihan;
+use App\Traits\AksesPelatihan;
 use App\Traits\PelatihanContext;
 use Illuminate\Http\Request;
 
 class HafalanController extends Controller
 {
-    use PelatihanContext;
+    use PelatihanContext, AksesPelatihan;
 
     public function index()
     {
@@ -106,6 +107,7 @@ class HafalanController extends Controller
     public function destroy($id)
     {
         $hafalan = HafalanNilai::findOrFail($id);
+        $this->pastikanAksesPeserta(Peserta::with('pelatihan')->find($hafalan->peserta_id));
         $hafalan->delete();
         return redirect()->route('hafalan.index')->with('success', 'Data hafalan dihapus.');
     }

@@ -4,12 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Kultum;
 use App\Models\Peserta;
+use App\Traits\AksesPelatihan;
 use App\Traits\PelatihanContext;
 use Illuminate\Http\Request;
 
 class KultumController extends Controller
 {
-    use PelatihanContext;
+    use PelatihanContext, AksesPelatihan;
 
     public function index()
     {
@@ -39,6 +40,8 @@ class KultumController extends Controller
             'daya_tarik'        => 'required|array',
         ]);
 
+        $this->pastikanAksesPeserta(Peserta::with('pelatihan')->find($request->id_peserta));
+
         Kultum::create([
             'id_peserta'        => $request->id_peserta,
             'penguasaan_materi' => array_sum($request->penguasaan_materi),
@@ -61,7 +64,10 @@ class KultumController extends Controller
             'daya_tarik'        => 'required|numeric',
         ]);
 
-        Kultum::findOrFail($id)->update($request->only([
+        $kultum = Kultum::with('peserta.pelatihan')->findOrFail($id);
+        $this->pastikanAksesPeserta($kultum->peserta);
+
+        $kultum->update($request->only([
             'penguasaan_materi', 'kesesuaian_tema', 'kefasihan', 'adab_sikap', 'daya_tarik',
         ]));
 
@@ -70,7 +76,10 @@ class KultumController extends Controller
 
     public function destroy($id)
     {
-        Kultum::findOrFail($id)->delete();
+        $kultum = Kultum::with('peserta.pelatihan')->findOrFail($id);
+        $this->pastikanAksesPeserta($kultum->peserta);
+
+        $kultum->delete();
         return redirect()->back()->with('success', 'Data kultum berhasil dihapus.');
     }
 }

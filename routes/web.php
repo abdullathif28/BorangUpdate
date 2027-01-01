@@ -177,6 +177,7 @@ Route::middleware('auth')->group(function () {
         $pelatihan = \App\Models\Pelatihan::findOrFail($id);
         // Admin scope check
         if ($user->isAdmin() && $pelatihan->admin_id !== $user->id) abort(403);
+        if ($user->isSubRole() && (int) $pelatihan->id !== (int) $user->pelatihan_id) abort(403);
         return response()->json(
             \App\Models\MateriPelatihan::where('pelatihan_id', $id)->get(['id', 'nama_materi'])
         );

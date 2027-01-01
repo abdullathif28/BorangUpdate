@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Keaktifan;
 
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
+use App\Traits\AksesPelatihan;
 use App\Traits\PelatihanContext;
 use Illuminate\Http\Request;
 use App\Models\Observasi_Proses;
@@ -12,7 +13,7 @@ use App\Models\Peserta;
 
 class KeaktifanController extends Controller
 {
-    use PelatihanContext;
+    use PelatihanContext, AksesPelatihan;
 
     public function index()
     {
@@ -59,38 +60,32 @@ class KeaktifanController extends Controller
             'materi_id' => 'required|exists:materi_pelatihan,id',
         ]);
 
-        // Security: verify submitted materi_id belongs to active pelatihan
-        $pelatihan = $this->getActivePelatihan();
-        if ($pelatihan) {
-            $valid = \App\Models\MateriPelatihan::where('id', $request->materi_id)
-                ->where('pelatihan_id', $pelatihan->id)->exists();
-            if (!$valid) {
-                return back()->with('error', 'Data tidak valid untuk pelatihan ini.');
-            }
+        // Keamanan: yang dinilai harus dari pelatihan milik pengguna ini
+        $item = \App\Models\MateriPelatihan::findOrFail($request->materi_id);
+        if (!$this->bolehAksesPelatihan(\App\Models\Pelatihan::find($item->pelatihan_id))) {
+            return back()->with('error', 'Data tidak valid untuk pelatihan ini.');
         }
 
         if ($request->has('absensi')) {
-            foreach ($request->input('absensi') as $materiId => $pesertaAbsensi) {
-                foreach ($pesertaAbsensi as $pesertaId => $isHadir) {
-                    $peserta = Peserta::find($pesertaId);
-                    Absensi::updateOrCreate(
-                        ['materi_id' => $materiId, 'peserta_id' => $pesertaId, 'kategori' => 'materi'],
-                        ['hadir' => $isHadir, 'peserta_nama' => $peserta?->nama ?? 'TIDAK DIKETAHUI']
-                    );
+            // Peserta atau item di luar pelatihan ini diabaikan
+            foreach ($this->isianBorangSah(\App\Models\MateriPelatihan::class, (int) $item->pelatihan_id, $request->input('absensi')) as [$materiId, $pesertaId, $namaPeserta, $isHadir]) {
+                Absensi::updateOrCreate(
+                    ['materi_id' => $materiId, 'peserta_id' => $pesertaId, 'kategori' => 'materi'],
+                    ['hadir' => $isHadir, 'peserta_nama' => $namaPeserta]
+                );
 
-                    // Ambil data nilai, jika kosong (semua uncheck) maka default []
-                    $aspek_nilai = $request->input("nilai.{$materiId}.{$pesertaId}", []);
-                    
-                    $afektif      = isset($aspek_nilai['afektif']) ? count($aspek_nilai['afektif']) * 10 : 0;
-                    $kognitif     = isset($aspek_nilai['kognitif']) ? count($aspek_nilai['kognitif']) * 10 : 0;
-                    $psikomotorik = isset($aspek_nilai['psikomotorik']) ? count($aspek_nilai['psikomotorik']) * 10 : 0;
-                    $total        = $afektif + $kognitif + $psikomotorik;
+                // Ambil data nilai, jika kosong (semua uncheck) maka default []
+                $aspek_nilai = $request->input("nilai.{$materiId}.{$pesertaId}", []);
+                
+                $afektif      = isset($aspek_nilai['afektif']) ? count($aspek_nilai['afektif']) * 10 : 0;
+                $kognitif     = isset($aspek_nilai['kognitif']) ? count($aspek_nilai['kognitif']) * 10 : 0;
+                $psikomotorik = isset($aspek_nilai['psikomotorik']) ? count($aspek_nilai['psikomotorik']) * 10 : 0;
+                $total        = $afektif + $kognitif + $psikomotorik;
 
-                    Observasi_Proses::updateOrCreate(
-                        ['materi_id' => $materiId, 'peserta_id' => $pesertaId],
-                        ['afektif' => $afektif, 'kognitif' => $kognitif, 'psikomotorik' => $psikomotorik, 'rata_rata' => $total]
-                    );
-                }
+                Observasi_Proses::updateOrCreate(
+                    ['materi_id' => $materiId, 'peserta_id' => $pesertaId],
+                    ['afektif' => $afektif, 'kognitif' => $kognitif, 'psikomotorik' => $psikomotorik, 'rata_rata' => $total]
+                );
             }
         }
 
