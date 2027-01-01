@@ -48,8 +48,8 @@
 
     <table class="nilai" style="margin-top:4mm">
         <tr><td class="bagian" colspan="2" style="height:{{ $tinggi }}mm">Tes awal dan akhir</td></tr>
-        <tr><td style="height:{{ $tinggi }}mm">Pretest</td><td class="angka" style="width:22mm">{{ $peserta->pretest ?? $kosong }}</td></tr>
-        <tr><td style="height:{{ $tinggi }}mm">Posttest</td><td class="angka">{{ $peserta->posttest ?? $kosong }}</td></tr>
+        <tr><td style="height:{{ $tinggi }}mm">Pretest</td><td class="angka" style="width:22mm">{{ $peserta->pretest ?? '-' }}</td></tr>
+        <tr><td style="height:{{ $tinggi }}mm">Posttest</td><td class="angka">{{ $peserta->posttest ?? '-' }}</td></tr>
 
         <tr><td class="bagian" colspan="2" style="height:{{ $tinggi + 1.5 }}mm;vertical-align:bottom">Observasi materi</td></tr>
         @foreach($materiList as $materi)
