@@ -4,10 +4,10 @@
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Admin - BorangDigital IPM</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Barlow', sans-serif; min-height: 100vh; background: #1c4378; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; min-height: 100vh; background: #1c4378; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
         .register-card { background: white; border-radius: 20px; width: 100%; max-width: 560px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
         .card-header { background: #1c4378; padding: 32px; color: white; text-align: center; }
         .card-header .icon { width: 60px; height: 60px;  display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 16px; }
@@ -18,11 +18,11 @@
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .form-group { margin-bottom: 18px; }
         .form-label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
-        .form-control { width: 100%; padding: 10px 14px; border: 1.5px solid #d1d5db; border-radius: 9px; font-size: 14px; outline: none; transition: all 0.2s; font-family: 'Barlow', sans-serif; }
+        .form-control { width: 100%; padding: 10px 14px; border: 1.5px solid #d1d5db; border-radius: 9px; font-size: 14px; outline: none; transition: all 0.2s; font-family: 'Plus Jakarta Sans', sans-serif; }
         .form-control:focus { border-color: #1c4378; box-shadow: 0 0 0 3px rgba(28,67,120,0.1); }
         .form-select { appearance: none; background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 10px center; background-size: 16px; }
         .error { color: #dc2626; font-size: 12px; margin-top: 4px; }
-        .btn-submit { width: 100%; padding: 13px; background: #1c4378; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; font-family: 'Barlow', sans-serif; margin-top: 8px; }
+        .btn-submit { width: 100%; padding: 13px; background: #1c4378; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; font-family: 'Plus Jakarta Sans', sans-serif; margin-top: 8px; }
         .btn-submit:hover { background: #163660; }
         .login-link { text-align: center; margin-top: 20px; font-size: 13px; color: #64748b; }
         .login-link a { color: #1c4378; font-weight: 700; text-decoration: none; }

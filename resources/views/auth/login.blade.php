@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - BorangDigital IPM</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Barlow', sans-serif; min-height: 100vh; display: flex; background: #1c4378; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; min-height: 100vh; display: flex; background: #1c4378; }
         .left-panel { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 60px; color: white; position: relative; overflow: hidden; }
         .left-content { max-width: 420px; }
         .brand-icon img { display: block; max-height: 150px; max-width: 200px; margin-bottom: 28px; }
@@ -26,7 +26,7 @@
         .login-header h3 { font-size: 32px; font-weight: 800; color: #1c4378; margin-bottom: 6px; }
         .login-header p { font-size: 15px; color: #64748b; }
         .tabs { display: flex; background: #e2e8f0; border-radius: 10px; padding: 5px; margin-bottom: 28px; }
-        .tab-btn { flex: 1; padding: 12px; border: none; background: transparent; border-radius: 8px; font-size: 14.5px; font-weight: 600; color: #64748b; cursor: pointer; transition: all 0.2s; font-family: 'Barlow', sans-serif; }
+        .tab-btn { flex: 1; padding: 12px; border: none; background: transparent; border-radius: 8px; font-size: 14.5px; font-weight: 600; color: #64748b; cursor: pointer; transition: all 0.2s; font-family: 'Plus Jakarta Sans', sans-serif; }
         .tab-btn.active { background: white; color: #1c4378; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
@@ -34,10 +34,10 @@
         .form-label { display: block; font-size: 14.5px; font-weight: 600; color: #374151; margin-bottom: 8px; }
         .input-wrapper { position: relative; }
         .input-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 16px; }
-        .form-control { width: 100%; padding: 14px 16px 14px 45px; border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 15px; outline: none; transition: all 0.2s; background: white; font-family: 'Barlow', sans-serif; }
+        .form-control { width: 100%; padding: 14px 16px 14px 45px; border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 15px; outline: none; transition: all 0.2s; background: white; font-family: 'Plus Jakarta Sans', sans-serif; }
         .form-control:focus { border-color: #1c4378; box-shadow: 0 0 0 3px rgba(28,67,120,0.1); }
         .token-input { text-align: center; font-size: 22px; font-weight: 800; letter-spacing: 6px; color: #1c4378; padding: 16px; text-transform: uppercase; }
-        .btn-submit { width: 100%; padding: 15px; background: #1c4378; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.2s; font-family: 'Barlow', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; }
+        .btn-submit { width: 100%; padding: 15px; background: #1c4378; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.2s; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; }
         .btn-submit:hover { background: #163660; }
         .alert { padding: 14px 18px; border-radius: 10px; font-size: 14px; margin-bottom: 20px; }
         .alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }

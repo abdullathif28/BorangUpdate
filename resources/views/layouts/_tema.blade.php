@@ -1,9 +1,9 @@
 {{-- Tema biru Borang Digital. Dipakai bersama oleh tampilan admin dan Super Admin. --}}
 <link rel="icon" href="{{ route('logo') }}">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 html:root{--primary:#1c4378;--primary-dark:#163660;--primary-light:#e6edf6;--accent:#1c4378;--bg-body:#f6f7f9;--text-dark:#1c2128;--text-muted:#58606b;--border-light:#dde1e7;--sidebar-width:236px;--topbar-height:64px;--shadow-sm:none;--shadow-md:none;--shadow-lg:0 8px 24px rgba(20,35,60,.12);--radius-md:8px;--radius-lg:10px;--dash-primary:#1c4378;--dash-primary-light:#e6edf6;--dash-border:#dde1e7;--dash-text:#1c2128;--dash-text-light:#58606b}
-body,.form-control,.main-content input,.main-content select,.main-content textarea,.main-content button{font-family:Barlow,'Segoe UI',system-ui,sans-serif;letter-spacing:0}
+body,.form-control,.main-content input,.main-content select,.main-content textarea,.main-content button{font-family:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;letter-spacing:0}
 body{font-size:16px}
 
 .sidebar{background:var(--primary);box-shadow:none}
@@ -120,4 +120,13 @@ body{font-size:14.5px}.topbar-title-text h5{font-size:17px}:root{--topbar-height
 #pn .pn-kotak{width:28px;height:28px}#pn .pn-cek>button:first-child,#pn .pn-org{min-height:52px;gap:11px}#pnOrang em,.hf-nilai b{font-size:16px}.pn-total b{font-size:21px}.pn-bawah .pn-lanjut{min-height:46px;font-size:14.5px!important;padding:0 15px}.pn-bawah .pn-mundur{min-height:46px;width:46px}.pn-bawah{padding:8px 14px}
 .hf-ayat span{padding:4px 12px}.hf-nol,.hf-nilai b.belum{font-size:13.5px}
 }
+
+/* ===== ukuran untuk Plus Jakarta Sans, yang hurufnya lebih lebar ===== */
+body,#pn{font-size:15px}.tbl{font-size:14px}.sidebar-nav .nav-item a{font-size:14.5px}.sidebar-brand .brand-text h6{font-size:17px}.topbar-title-text h5{font-size:20px}.kepala h2{font-size:18.5px}.sub,#pn small{font-size:13px}.tmb{font-size:13.5px}.tmb.besar{font-size:15px}.angka4 span,.kepala p{font-size:14px}.rinci{font-size:15px}.tanya{font-size:15px}.tanya h2{font-size:19px}
+@media(max-width:600px){
+body,#pn{font-size:13.5px}.topbar-title-text h5{font-size:16.5px}.kepala h2{font-size:16px}.sub,.badge,.maju span,.angka4 span,#pn small,#pn .redup,.pn-total small{font-size:12.5px}.kepala p{font-size:13px}.angka4 b{font-size:21px}
+.tbl,.tbl.kartu td{font-size:13px}.tbl.kartu td:first-child{font-size:14.5px}.tbl th{font-size:12.5px}.tmb{font-size:12.5px}.tmb.besar{font-size:13.5px}.rinci,.tanya{font-size:13.5px}.tanya h2{font-size:17px}.sidebar-nav .nav-item a{font-size:14px}.form-label,.main-content label{font-size:13px}
+#pn .pn-siapa h2{font-size:17.5px}#pn .pn-satu h2{font-size:16px}#pn .pn-aspek h3{font-size:15px}#pn .pn-pandu,#pn .pn-catat{font-size:13px}.pn-total b{font-size:20px}.pn-bawah .pn-lanjut{font-size:13.5px!important}
+}
+@media(min-width:1151px) and (max-width:1300px){.tbl{font-size:13px}.tbl th,.tbl td{padding-left:8px;padding-right:8px}.aksi .tmb{font-size:12.5px;padding-left:10px;padding-right:10px}}
 </style>

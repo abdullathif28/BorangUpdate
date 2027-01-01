@@ -10,7 +10,6 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -45,7 +44,7 @@
         /* === RESET & BASE === */
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { 
-            font-family: 'Inter', sans-serif; 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
             background: var(--bg-body); 
             color: var(--text-dark); 
             -webkit-font-smoothing: antialiased;
@@ -338,7 +337,7 @@
         .form-control { 
             width: 100%; padding: 12px 16px; border: 1px solid #cbd5e1; 
             border-radius: 10px; font-size: 14px; transition: all 0.2s; outline: none; 
-            font-family: 'Inter', sans-serif; background: #f8fafc; color: var(--text-dark);
+            font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: var(--text-dark);
         }
         .form-control:focus { border-color: var(--primary); background: #ffffff; box-shadow: 0 0 0 4px rgba(15,76,129,0.1); }
         

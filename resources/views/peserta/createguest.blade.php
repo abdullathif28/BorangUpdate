@@ -5,18 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Peserta Pelatihan</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Barlow', sans-serif; background: #1c4378; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #1c4378; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
         .card { background: white; border-radius: 20px; padding: 40px; width: 100%; max-width: 540px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
         .brand { text-align: center; margin-bottom: 30px; }
         .brand h2 { color: #1c4378; font-size: 22px; font-weight: 700; }
         .brand p { color: #718096; font-size: 13px; margin-top: 4px; }
         .form-group { margin-bottom: 18px; }
         label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
-        .form-control { width: 100%; padding: 10px 14px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 14px; font-family: 'Barlow', sans-serif; transition: border-color 0.2s; }
+        .form-control { width: 100%; padding: 10px 14px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; transition: border-color 0.2s; }
         .form-control:focus { outline: none; border-color: #1c4378; box-shadow: 0 0 0 3px rgba(28,67,120,0.1); }
         .btn-primary { width: 100%; padding: 12px; background: #1c4378; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
         .btn-primary:hover { background: #163660; }

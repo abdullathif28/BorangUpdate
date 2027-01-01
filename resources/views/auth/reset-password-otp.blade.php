@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Buat Password Baru - BorangDigital IPM</title>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Barlow', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #1c4378; padding: 20px; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #1c4378; padding: 20px; }
         .box { width: 100%; max-width: 460px; background: #f8fafc; border-radius: 16px; padding: 36px 32px; }
         h1 { font-size: 24px; font-weight: 800; color: #1c4378; margin-bottom: 8px; }
         .sub { font-size: 14px; color: #64748b; line-height: 1.6; margin-bottom: 24px; overflow-wrap: anywhere; }
