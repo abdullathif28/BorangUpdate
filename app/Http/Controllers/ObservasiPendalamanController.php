@@ -44,7 +44,7 @@ class ObservasiPendalamanController extends Controller
 
         $absensiRaw = Absensi::whereIn('peserta_id', $pesertaIds)
             ->whereIn('materi_id', $materiIds)
-            ->where('kategori', 'materi')
+            ->where('kategori', 'pendalaman') // terpisah dari Observasi Materi
             ->get();
         $absensi = [];
         foreach ($absensiRaw as $a) {
@@ -71,7 +71,7 @@ class ObservasiPendalamanController extends Controller
             // Peserta atau item di luar pelatihan ini diabaikan
             foreach ($this->isianBorangSah(\App\Models\MateriPelatihan::class, (int) $item->pelatihan_id, $request->input('absensi')) as [$materiId, $pesertaId, $namaPeserta, $isHadir]) {
                 Absensi::updateOrCreate(
-                    ['materi_id' => $materiId, 'peserta_id' => $pesertaId, 'kategori' => 'materi'],
+                    ['materi_id' => $materiId, 'peserta_id' => $pesertaId, 'kategori' => 'pendalaman'],
                     ['hadir' => $isHadir, 'peserta_nama' => $namaPeserta]
                 );
 
