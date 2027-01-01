@@ -55,6 +55,19 @@ class User extends Authenticatable
         }
     }
 
+    /**
+     * Kolom username harus unik. Kalau nama sudah dipakai, tambahkan angka di belakangnya.
+     */
+    public static function usernameUnik(string $nama): string
+    {
+        $username = $nama;
+        for ($i = 2; self::where('username', $username)->exists(); $i++) {
+            $username = \Illuminate\Support\Str::limit($nama, 240, '') . ' ' . $i;
+        }
+
+        return $username;
+    }
+
     public function emailTerverifikasi(): bool
     {
         return $this->email_verified_at !== null;

@@ -7,6 +7,7 @@
 <div class="card">
     <div class="card-header">
         <h6><i class="fas fa-users" style="margin-right:8px;color:#0f4c81"></i>Semua User</h6>
+        <a href="{{ route('superadmin.user.create') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Tambah Admin</a>
     </div>
     <div class="table-container">
         <table>

@@ -183,6 +183,9 @@ class RekapitulasiController extends Controller
         // Poin 5: nilaiHafalan diteruskan ke view raport
         $nilaiHafalan = $peserta->hafalanScore();
 
+        // Tempat DomPDF menyimpan huruf yang sudah diproses
+        \Illuminate\Support\Facades\File::ensureDirectoryExists(storage_path('fonts'));
+
         $pdf = Pdf::loadView('rekapitulasi.raport', compact(
             'peserta', 'materiList', 'pelatihan', 'nilaiHafalan'
         ));

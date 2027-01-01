@@ -7,10 +7,51 @@ use App\Models\Pelatihan;
 use App\Models\Peserta;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 
 class SuperadminController extends Controller
 {
+    // ===== HELPER: Kategorisasi Jenis Pelatihan =====
+    /**
+     * Mengembalikan jenis pelatihan berdasarkan nama.
+     * Dipakai bersama di dashboard admin dan superadmin.
+     */
+    public static function getJenisPelatihan(string $nama): string
+    {
+        $nama = strtolower($nama);
+        if (str_contains($nama, 'pkdtm') || str_contains($nama, 'taruna melati 1') || str_contains($nama, 'kader dasar')) {
+            return 'pkdtm1';
+        }
+        if (str_contains($nama, 'pkmtm 2') || str_contains($nama, 'taruna melati 2') || str_contains($nama, 'kader muda')) {
+            return 'pkmtm2';
+        }
+        if (str_contains($nama, 'pkmtm 3') || str_contains($nama, 'taruna melati 3') || str_contains($nama, 'kader madya')) {
+            return 'pkmtm3';
+        }
+        if (str_contains($nama, 'pkptmu') || str_contains($nama, 'taruna melati utama') || str_contains($nama, 'kader paripurna')) {
+            return 'pkptmu';
+        }
+        return 'lainnya';
+    }
+
+    /**
+     * Hitung breakdown jumlah pelatihan per jenis dari koleksi.
+     */
+    public static function hitungBreakdown($koleksiPelatihan): array
+    {
+        $breakdown = [
+            'pkdtm1' => 0,
+            'pkmtm2' => 0,
+            'pkmtm3' => 0,
+            'pkptmu' => 0,
+            'lainnya' => 0,
+        ];
+        foreach ($koleksiPelatihan as $p) {
+            $jenis = self::getJenisPelatihan($p->nama_pelatihan);
+            $breakdown[$jenis]++;
+        }
+        return $breakdown;
+    }
+
     // ===== DASHBOARD =====
     public function dashboard()
     {
@@ -24,10 +65,15 @@ class SuperadminController extends Controller
         $recentPelatihan = Pelatihan::with('admin')->latest()->take(5)->get();
         $recentAdmins    = User::where('role', 'admin')->where('status', 'pending')->latest()->take(5)->get();
 
+        // Poin 2: Breakdown jenis pelatihan (semua pelatihan, semua status)
+        $semuaPelatihan  = Pelatihan::all();
+        $breakdown       = self::hitungBreakdown($semuaPelatihan);
+
         return view('superadmin.dashboard', compact(
             'totalAdmin', 'pendingAdmin', 'totalPelatihan',
             'pendingPelatihan', 'aktifPelatihan', 'totalPeserta',
-            'recentPelatihan', 'recentAdmins'
+            'recentPelatihan', 'recentAdmins',
+            'breakdown'
         ));
     }
 
@@ -79,6 +125,26 @@ class SuperadminController extends Controller
         return redirect()->back()->with('success', "Pendaftaran admin {$admin->nama_pimpinan} ditolak.");
     }
 
+
+    public function adminResetPassword(Request $request, $id)
+    {
+        $admin = User::where('role', 'admin')->findOrFail($id);
+
+        // Generate password baru yang mudah dibaca: 3 kata + 4 angka
+        $words    = ['Kader', 'IPM', 'Borang', 'Login', 'Akses', 'Admin', 'Taruna', 'Melati'];
+        $word     = $words[array_rand($words)];
+        $numbers  = str_pad(rand(0, 9999), 4, '0', STR_PAD_LEFT);
+        $newPassword = $word . $numbers;
+
+        $admin->update(['password' => $newPassword]);
+
+        return redirect()->back()->with('reset_info', [
+            'nama'     => $admin->nama_pimpinan,
+            'email'    => $admin->email,
+            'password' => $newPassword,
+        ]);
+    }
+
     public function adminDestroy($id)
     {
         User::findOrFail($id)->delete();
@@ -108,17 +174,20 @@ class SuperadminController extends Controller
     {
         $pelatihan = Pelatihan::findOrFail($id);
         $request->validate([
-            'nama_pelatihan'    => 'required|string|max:255',
-            'penyelenggara'     => 'required|string|max:255',
-            'nama_mot'          => 'nullable|string|max:255',
-            'tanggal_pelatihan' => 'required|date',
-            'tempat_pelatihan'  => 'required|string|max:255',
-            'nama_ketum'        => 'nullable|string|max:255',
+            'nama_pelatihan'  => 'required|string|max:255',
+            'penyelenggara'   => 'required|string|max:255',
+            'nama_mot'        => 'nullable|string|max:255',
+            // Poin 3: tanggal_pelatihan diganti tanggal_mulai + tanggal_selesai
+            'tanggal_mulai'   => 'required|date',
+            'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
+            'tempat_pelatihan'=> 'required|string|max:255',
+            'nama_ketum'      => 'nullable|string|max:255',
         ]);
 
         $pelatihan->update($request->only([
             'nama_pelatihan', 'penyelenggara', 'nama_mot', 'nba_mot',
-            'nama_asisten_mot', 'hp_asisten_mot', 'tanggal_pelatihan',
+            'nama_asisten_mot', 'hp_asisten_mot',
+            'tanggal_mulai', 'tanggal_selesai',
             'tempat_pelatihan', 'nama_ketum', 'nba_ketum',
             'nama_lfp', 'email_lfp',
         ]));
@@ -171,30 +240,41 @@ class SuperadminController extends Controller
         return view('superadmin.user.create');
     }
 
+    /**
+     * Membuat akun Admin yang langsung aktif. Akun IOT/MOG/Observer dibuat lewat
+     * menu Tim Penilai, karena butuh pelatihan dan token login.
+     */
     public function userStore(Request $request)
     {
         $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users',
-            'password' => 'required|min:8',
-            'role'     => 'required|in:admin,iot,mog,observer',
+            'nama_pimpinan'    => 'required|string|max:255',
+            'tingkat_pimpinan' => 'required|in:Wilayah,Daerah',
+            'nama_ketum'       => 'nullable|string|max:255',
+            'nomor_hp'         => 'nullable|string|max:20',
+            'email'            => 'required|email|max:255|unique:users',
+            'password'         => 'required|string|min:8|max:72|confirmed',
         ]);
 
         User::create([
-            'name'     => $request->name,
-            'username' => $request->name,
-            'email'    => $request->email,
-            'password' => $request->password,
-            'role'     => $request->role,
-            'status'   => 'approved',
+            'name'             => $request->nama_pimpinan,
+            'username'         => User::usernameUnik($request->nama_pimpinan),
+            'email'            => $request->email,
+            'password'         => $request->password,
+            'role'             => 'admin',
+            'status'           => 'approved',
+            'nama_pimpinan'    => $request->nama_pimpinan,
+            'tingkat_pimpinan' => $request->tingkat_pimpinan,
+            'nama_ketum'       => $request->nama_ketum,
+            'nomor_hp'         => $request->nomor_hp,
         ]);
 
-        return redirect()->route('superadmin.user.index')->with('success', 'User berhasil dibuat.');
+        return redirect()->route('superadmin.user.index')->with('success', 'Akun admin berhasil dibuat dan langsung aktif.');
     }
 
     public function userDestroy($id)
     {
-        User::findOrFail($id)->delete();
+        // Akun Super Admin tidak bisa dihapus dari sini
+        User::where('role', '!=', 'superadmin')->findOrFail($id)->delete();
         return redirect()->route('superadmin.user.index')->with('success', 'User berhasil dihapus.');
     }
 }

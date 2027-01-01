@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(auth()->user()->isSuperadmin() ? 'layouts.superadmin' : 'layouts.admin')
 @section('title', 'Tambah Anggota Tim')
 @section('page-title', 'Tambah Anggota Tim')
 @section('page-subtitle', 'Buat akun IOT, MOG, atau Observer dan tugaskan ke pelatihan')

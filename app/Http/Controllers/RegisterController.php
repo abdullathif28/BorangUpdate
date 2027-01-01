@@ -34,7 +34,7 @@ class RegisterController extends Controller
 
         User::create([
             'name'             => $request->nama_pimpinan,
-            'username'         => $request->nama_pimpinan,
+            'username'         => User::usernameUnik($request->nama_pimpinan),
             'email'            => $request->email,
             'password'         => $request->password,
             'role'             => 'admin',

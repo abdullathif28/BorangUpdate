@@ -486,6 +486,11 @@
                     <div class="nav-icon"><i class="fas fa-users-viewfinder"></i></div> <span>Semua User</span>
                 </a>
             </div>
+            <div class="nav-item">
+                <a href="{{ route('admin.subrole.index') }}" class="{{ request()->routeIs('admin.subrole.*') ? 'active' : '' }}">
+                    <div class="nav-icon"><i class="fas fa-user-tag"></i></div> <span>Tim Penilai</span>
+                </a>
+            </div>
             <div class="nav-section-title">Akun</div>
             <div class="nav-item">
                 <a href="{{ route('profile') }}" class="{{ request()->routeIs('profile') ? 'active' : '' }}">

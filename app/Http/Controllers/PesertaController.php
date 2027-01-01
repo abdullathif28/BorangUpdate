@@ -76,11 +76,11 @@ class PesertaController extends Controller
             'ttl'           => $request->ttl,
             'jenis_kelamin' => $request->jenis_kelamin,
             'nomor_hp'      => $request->nomor_hp,
-            'moto_hidup'    => $request->moto_hidup,
+            'moto_hidup'    => $request->moto_hidup ?? '', // kolomnya tidak boleh NULL
         ]);
 
         // Set pelatihan aktif ke yang baru ditambahkan
-        session(['pelatihan_aktif_id' => $request->pelatihan_id]);
+        $this->setPelatihanKonteks($pelatihan->id);
 
         return redirect()->route('peserta.index')->with('success', 'Peserta berhasil ditambahkan.');
     }
@@ -114,10 +114,12 @@ class PesertaController extends Controller
             'moto_hidup'    => 'nullable|string|max:255',
         ]);
 
-        $peserta->update($request->only([
+        $data = $request->only([
             'nama', 'asal_pimpinan', 'alamat', 'ttl',
             'jenis_kelamin', 'nomor_hp', 'moto_hidup',
-        ]));
+        ]);
+        // Isian yang dikosongkan dikirim sebagai null, padahal kolomnya tidak boleh NULL
+        $peserta->update(array_map(fn ($v) => $v ?? '', $data));
 
         return redirect()->route('peserta.index')->with('success', 'Peserta berhasil diperbarui.');
     }
@@ -186,7 +188,7 @@ class PesertaController extends Controller
             'ttl'           => $request->ttl,
             'jenis_kelamin' => $request->jenis_kelamin,
             'nomor_hp'      => $request->nomor_hp,
-            'moto_hidup'    => $request->moto_hidup,
+            'moto_hidup'    => $request->moto_hidup ?? '', // kolomnya tidak boleh NULL
         ]);
 
         return redirect()->route('login')

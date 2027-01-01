@@ -7,6 +7,7 @@ use App\Models\AyatPelatihan;
 use App\Models\Peserta;
 use App\Traits\AksesPelatihan;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\File;
 
 class SyahadahController extends Controller
 {
@@ -74,12 +75,10 @@ class SyahadahController extends Controller
             return $this->tanpaPelatihan();
         }
 
-        $pdf = Pdf::loadView('syahadah.certificate', $data)
-            ->setPaper('a4', 'landscape');
-
-        return $pdf->download("syahadah_{$data['peserta']->nama}.pdf");
+        return $this->buatPdf($data)->download("syahadah_{$data['peserta']->nama}.pdf");
     }
 
+    /** Menampilkan PDF yang sama di browser, tanpa mengunduh. */
     public function preview($peserta_id)
     {
         $data = $this->buildData((int) $peserta_id);
@@ -87,7 +86,15 @@ class SyahadahController extends Controller
             return $this->tanpaPelatihan();
         }
 
-        return view('syahadah.certificate', $data);
+        return $this->buatPdf($data)->stream('syahadah.pdf');
+    }
+
+    private function buatPdf(array $data)
+    {
+        // Tempat DomPDF menyimpan huruf yang sudah diproses
+        File::ensureDirectoryExists(storage_path('fonts'));
+
+        return Pdf::loadView('syahadah.certificate', $data)->setPaper('a4', 'landscape');
     }
 
     private function tanpaPelatihan()

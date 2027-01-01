@@ -23,7 +23,7 @@ class NotulensiController extends Controller
 
         if (!$pelatihan) {
             return view('notulensi.index', [
-                'notulensi'    => collect(),
+                'notulensi'    => new \Illuminate\Pagination\LengthAwarePaginator([], 0, 10),
                 'pelatihan'    => null,
                 'allPelatihan' => $allPelatihan,
             ]);
@@ -96,7 +96,7 @@ class NotulensiController extends Controller
             }
         }
 
-        session(['pelatihan_aktif_id' => $request->pelatihan_id]);
+        $this->setPelatihanKonteks($pelatihan->id);
 
         return redirect()->route('notulensi.index')->with('success', 'Notulensi berhasil disimpan!');
     }

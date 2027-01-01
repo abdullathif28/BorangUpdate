@@ -1,7 +1,7 @@
-@extends('layouts.admin')
+@extends(auth()->user()->isSuperadmin() ? 'layouts.superadmin' : 'layouts.admin')
 @section('title', 'Kelola Tim')
 @section('page-title', 'Tim (IOT / MOG / Observer)')
-@section('page-subtitle', 'Kelola anggota tim pelatihan Anda')
+@section('page-subtitle', auth()->user()->isSuperadmin() ? 'Anggota tim dari semua admin' : 'Kelola anggota tim pelatihan Anda')
 
 @section('content')
 <div class="card">
@@ -42,6 +42,7 @@
                     <td class="text-sm">
                         @if($sr->pelatihanTugas)
                             <div style="font-weight:600;font-size:12px">{{ $sr->pelatihanTugas->nama_pelatihan }}</div>
+                            @if(auth()->user()->isSuperadmin())<div style="font-size:11px;color:#718096">{{ $sr->admin->nama_pimpinan ?? '-' }}</div>@endif
                             <span class="badge" style="{{ $sr->pelatihanTugas->status === 'aktif' ? 'background:#d1fae5;color:#065f46' : 'background:#fef3c7;color:#92400e' }};font-size:10px">{{ strtoupper($sr->pelatihanTugas->status) }}</span>
                         @else
                             <span style="color:#94a3b8;font-size:12px">Tidak ditugaskan</span>
@@ -57,14 +58,14 @@
                             <form method="POST" action="{{ route('admin.subrole.reset-token', $sr->id) }}">
                                 @csrf @method('PATCH')
                                 <button class="btn btn-sm btn-warning" title="Reset Token"
-                                    onclick="return confirm('Reset token untuk {{ $sr->name }}?')">
+                                    onclick="return confirm({{ \Illuminate\Support\Js::from('Reset token untuk ' . $sr->name . '?') }})">
                                     <i class="fas fa-sync-alt"></i> Reset Token
                                 </button>
                             </form>
                             <form method="POST" action="{{ route('admin.subrole.destroy', $sr->id) }}">
                                 @csrf @method('DELETE')
                                 <button class="btn btn-sm btn-danger" title="Hapus"
-                                    onclick="return confirm('Hapus akun {{ $sr->name }}?')">
+                                    onclick="return confirm({{ \Illuminate\Support\Js::from('Hapus akun ' . $sr->name . '?') }})">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </form>
@@ -73,7 +74,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" style="text-align:center;padding:40px;color:#718096">
+                    <td colspan="7" style="text-align:center;padding:40px;color:#718096">
                         <i class="fas fa-user-slash" style="font-size:36px;opacity:0.3;display:block;margin-bottom:12px"></i>
                         Belum ada anggota tim. Tambahkan IOT, MOG, atau Observer.
                     </td>

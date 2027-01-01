@@ -433,11 +433,17 @@
             <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
             <div class="brand-text">
                 <h6>BorangDigital</h6>
-                <div class="pimpinan">{{ auth()->user()->nama_pimpinan ?? 'Admin Panel' }}</div>
+                <div class="pimpinan">{{ auth()->user()->nama_pimpinan ?? (auth()->user()->isSubRole() ? auth()->user()->getRoleLabel() : 'Admin Panel') }}</div>
             </div>
         </div>
         
+        @php
+            // Menu mengikuti hak akses di routes/web.php
+            $peran     = auth()->user()->role ?? '';
+            $pengelola = in_array($peran, ['admin', 'superadmin']);
+        @endphp
         <nav class="sidebar-nav">
+            @if($pengelola)
             <div class="nav-section-title">Utama</div>
             <div class="nav-item">
                 <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
@@ -452,7 +458,10 @@
                 </a>
             </div>
 
+            @endif
+
             <div class="nav-section-title">Borang</div>
+            @if($pengelola || $peran === 'observer')
             <div class="nav-item">
                 <a href="{{ route('keaktifan.index') }}" class="{{ request()->routeIs('keaktifan.index') ? 'active' : '' }}">
                     <div class="nav-icon"><i class="fas fa-clipboard-list"></i></div> Observasi Materi
@@ -463,21 +472,29 @@
                     <div class="nav-icon"><i class="fas fa-search"></i></div> Pendalaman
                 </a>
             </div>
+            @endif
+            @if($pengelola || $peran === 'iot')
             <div class="nav-item">
                 <a href="{{ route('observasiImamahKajian.index') }}" class="{{ str_contains(request()->url(), 'observasiImamahKajian') ? 'active' : '' }}">
                     <div class="nav-icon"><i class="fas fa-mosque"></i></div> Imamah
                 </a>
             </div>
+            @endif
+            @if($pengelola || $peran === 'mog')
             <div class="nav-item">
                 <a href="{{ route('observasigames.index') }}" class="{{ str_contains(request()->url(), 'observasigames') ? 'active' : '' }}">
                     <div class="nav-icon"><i class="fas fa-gamepad"></i></div> Games
                 </a>
             </div>
+            @endif
+            @if($pengelola || $peran === 'iot')
             <div class="nav-item">
                 <a href="{{ route('hafalan.index') }}" class="{{ request()->routeIs('hafalan.*') ? 'active' : '' }}">
                     <div class="nav-icon"><i class="fas fa-book-open"></i></div> Hafalan
                 </a>
             </div>
+            @endif
+            @if($pengelola)
             <div class="nav-item">
                 <a href="{{ route('notulensi.index') }}" class="{{ request()->routeIs('notulensi.*') ? 'active' : '' }}">
                     <div class="nav-icon"><i class="fas fa-file-alt"></i></div> Notulensi
@@ -500,7 +517,7 @@
                     <div class="nav-icon"><i class="fas fa-user-tag"></i></div> Tim Penilai
                 </a>
             </div>
-            @if(in_array(auth()->user()->role ?? '', ['admin', 'superadmin']))
+
             <div class="nav-section-title">Akun</div>
             <div class="nav-item">
                 <a href="{{ route('profile') }}" class="{{ request()->routeIs('profile') ? 'active' : '' }}">
@@ -512,10 +529,10 @@
         
         <div class="sidebar-footer">
             <div class="user-info">
-                <div class="user-avatar">{{ strtoupper(substr(auth()->user()->nama_pimpinan ?? 'A', 0, 1)) }}</div>
+                <div class="user-avatar">{{ strtoupper(mb_substr(auth()->user()->nama_pimpinan ?? auth()->user()->name ?? 'A', 0, 1)) }}</div>
                 <div class="user-details">
                     <h6>{{ auth()->user()->nama_pimpinan ?? auth()->user()->name }}</h6>
-                    <small>{{ auth()->user()->tingkat_pimpinan ?? 'Administrator' }}</small>
+                    <small>{{ auth()->user()->tingkat_pimpinan ?? (auth()->user()->isSubRole() ? auth()->user()->getRoleLabel() : 'Administrator') }}</small>
                 </div>
             </div>
             <form method="POST" action="{{ route('logout') }}">
@@ -535,7 +552,7 @@
             </div>
         </div>
         <div class="topbar-badge">
-            <i class="fas fa-shield-alt"></i> <span>Akses Admin</span>
+            <i class="fas fa-shield-alt"></i> <span>{{ auth()->user()->isSubRole() ? 'Tim Penilai' : 'Akses Admin' }}</span>
         </div>
     </div>
 

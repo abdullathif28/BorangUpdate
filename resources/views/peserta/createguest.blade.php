@@ -57,7 +57,7 @@
         <div class="pelatihan-meta">
             <i class="fas fa-map-marker-alt" style="margin-right:4px"></i>{{ $pelatihan->tempat_pelatihan }}
             &nbsp;|&nbsp;
-            <i class="fas fa-calendar" style="margin-right:4px"></i>{{ \Carbon\Carbon::parse($pelatihan->tanggal_pelatihan)->isoFormat('D MMM Y') }}
+            <i class="fas fa-calendar" style="margin-right:4px"></i>{{ $pelatihan->getTanggalFormatted() }}
         </div>
     </div>
     @endif

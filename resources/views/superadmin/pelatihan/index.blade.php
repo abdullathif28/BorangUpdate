@@ -34,7 +34,7 @@
                         <div style="font-size:13px;font-weight:600">{{ $p->admin->nama_pimpinan ?? '-' }}</div>
                         <div style="font-size:11px;color:#718096">{{ $p->admin->tingkat_pimpinan ?? '' }}</div>
                     </td>
-                    <td class="text-sm">{{ \Carbon\Carbon::parse($p->tanggal_pelatihan)->format('d M Y') }}</td>
+                    <td class="text-sm">{{ $p->getTanggalShort() }}</td>
                     <td class="text-sm">{{ $p->tempat_pelatihan }}</td>
                     <td style="text-align:center;font-weight:700;color:#0f4c81">{{ $p->pesertas->count() }}</td>
                     <td>{!! $p->getStatusBadge() !!}</td>
