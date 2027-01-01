@@ -7,7 +7,6 @@
     $garis     = '______________________';
     $totalAyat = \App\Models\AyatPelatihan::where('pelatihan_id', $peserta->pelatihan_id)->count();
     $hafal     = $peserta->hafalanNilai->where('hafal', true)->count();
-    $kultum    = $peserta->kultum->isEmpty() ? null : $peserta->kultumAverage();
     $banyak    = $materiList->count();
     $tinggi    = $banyak > 12 ? 4.3 : ($banyak > 9 ? 4.9 : ($banyak > 6 ? 5.6 : 6.6));   // tinggi baris (mm)
     $padat     = $banyak > 9;
@@ -16,9 +15,6 @@
         'Imamah dan kajian'    => $peserta->observasiImamahAverage() ?? 0,
         'Games'                => $peserta->observasiGamesAverage() ?? 0,
     ];
-    if (!is_null($kultum)) {
-        $lainnya['Kultum'] = $kultum;
-    }
     $lainnya['Hafalan Al-Qur\'an' . ($totalAyat > 0 ? " ($hafal dari $totalAyat ayat)" : '')] = round($nilaiHafalan, 1);
 @endphp
 <!DOCTYPE html>

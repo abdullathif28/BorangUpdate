@@ -122,9 +122,6 @@
                     'Imamah dan kajian'    => $nilaiImamah ?: '-',
                     'Games'                => $nilaiGames ?: '-',
                 ];
-                if ($nilaiKultum) {
-                    $baris['Kultum'] = $nilaiKultum;
-                }
                 $baris['Hafalan Al-Qur\'an' . ($totalAyat > 0 ? " ($hafalAyat dari $totalAyat ayat)" : '')] = round($nilaiHafalan, 1) ?: '-';
             @endphp
             @foreach($baris as $label => $nilai)

@@ -22,7 +22,6 @@ class SyahadahController extends Controller
         $peserta = Peserta::with([
             'pelatihan',
             'hafalanNilai',
-            'kultum',
             'observasiProses',
             'observasiPendalaman',
             'observasiImamah',
@@ -44,12 +43,6 @@ class SyahadahController extends Controller
         $nilaiPretest    = $peserta->pretest ?? 0;
         $nilaiPosttest   = $peserta->posttest ?? 0;
 
-        $nilaiKultum = 0;
-        if ($peserta->kultum->isNotEmpty()) {
-            $k = $peserta->kultum->first();
-            $nilaiKultum = round(($k->penguasaan_materi + $k->kesesuaian_tema + $k->kefasihan + $k->adab_sikap + $k->daya_tarik) / 5, 1);
-        }
-
         $rataRata   = $peserta->averageRaportScore();
         $predikat   = $peserta->predikatRaport();
         $keterangan = $peserta->keteranganBimbingan();
@@ -61,7 +54,7 @@ class SyahadahController extends Controller
         return compact(
             'peserta', 'pelatihan', 'materiList',
             'nilaiHafalan', 'nilaiObsProses', 'nilaiPendalaman',
-            'nilaiImamah', 'nilaiGames', 'nilaiKultum',
+            'nilaiImamah', 'nilaiGames',
             'nilaiPretest', 'nilaiPosttest',
             'rataRata', 'predikat', 'keterangan',
             'totalAyat', 'hafalAyat'

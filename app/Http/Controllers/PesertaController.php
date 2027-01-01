@@ -67,6 +67,7 @@ class PesertaController extends Controller
         if ($user->isAdmin() && $pelatihan->admin_id !== $user->id) {
             abort(403, 'Anda tidak memiliki akses ke pelatihan ini.');
         }
+        $pelatihan->tolakJikaTerkunci();
 
         Peserta::create([
             'pelatihan_id'  => $request->pelatihan_id,
@@ -103,6 +104,7 @@ class PesertaController extends Controller
     {
         $peserta = Peserta::findOrFail($id);
         $this->authorizeAccess($peserta);
+        $peserta->pelatihan?->tolakJikaTerkunci();
 
         $request->validate([
             'nama'          => 'required|string|max:255',
@@ -131,6 +133,7 @@ class PesertaController extends Controller
     {
         $peserta = Peserta::findOrFail($id);
         $this->authorizeAccess($peserta);
+        $peserta->pelatihan?->tolakJikaTerkunci();
         $peserta->delete();
         return redirect()->route('peserta.index')->with('success', 'Peserta berhasil dihapus.');
     }

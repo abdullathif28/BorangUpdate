@@ -27,11 +27,6 @@ class Peserta extends Model
         return $this->hasOne(Hafalan::class, 'peserta_id');
     }
 
-    public function kultum()
-    {
-        return $this->hasMany(Kultum::class, 'id_peserta');
-    }
-
     public function observasiProses()
     {
         return $this->hasMany(Observasi_Proses::class);
@@ -87,13 +82,6 @@ class Peserta extends Model
         return round($materi->sum(fn($m) => $m->nilai) / $materi->count(), 2);
     }
 
-    public function kultumAverage()
-    {
-        if ($this->kultum->isEmpty()) return null;
-        $k = $this->kultum->first();
-        return round(($k->penguasaan_materi + $k->kesesuaian_tema + $k->kefasihan + $k->adab_sikap + $k->daya_tarik) / 5, 1);
-    }
-
     /**
      * Hafalan score normalized to 100 points
      */
@@ -121,7 +109,6 @@ class Peserta extends Model
         'pendalaman'  => $this->observasiPendalaman->isEmpty() ? null : $this->observasiPendalamanAverage(),
         'imamah'      => $this->observasiImamah->isEmpty() ? null : $this->observasiImamahAverage(),
         'games'       => $this->observasiGames->isEmpty() ? null : $this->observasiGamesAverage(),
-        'kultum'      => $this->kultum->isEmpty() ? null : $this->kultumAverage(),
     ];
 
     $assessed = array_filter($components, fn($v) => !is_null($v));
@@ -142,7 +129,6 @@ class Peserta extends Model
             'pendalaman'  => $this->observasiPendalaman->isEmpty() ? null : $this->observasiPendalamanAverage(),
             'imamah'      => $this->observasiImamah->isEmpty() ? null : $this->observasiImamahAverage(),
             'games'       => $this->observasiGames->isEmpty() ? null : $this->observasiGamesAverage(),
-            'kultum'      => $this->kultum->isEmpty() ? null : $this->kultumAverage(),
         ];
 
         // Filter out null (not yet assessed) — keep 0 scores as valid

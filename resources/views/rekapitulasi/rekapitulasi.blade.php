@@ -1,321 +1,107 @@
 @extends('layouts.admin')
+@section('title', 'Rekapitulasi')
+@section('page-title', 'Rekapitulasi')
+@section('page-subtitle', '')
 
 @section('content')
 
-<style>
-    /* Modern Dashboard Styling */
-    :root {
-        --dash-primary: #2563eb;
-        --dash-primary-light: #eff6ff;
-        --dash-border: #e2e8f0;
-        --dash-bg: #f8fafc;
-        --dash-text: #334155;
-        --dash-text-light: #64748b;
-    }
-
-    /* Flat Card Design */
-    .dashboard-card {
-        background: #ffffff;
-        border: 1px solid var(--dash-border);
-        border-radius: 0.75rem;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        overflow: hidden;
-    }
-
-    /* Modern Table */
-    .table-responsive {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 0.5rem;
-    }
-    
-    .table-responsive::-webkit-scrollbar {
-        height: 10px;
-    }
-    .table-responsive::-webkit-scrollbar-track {
-        background: #f1f5f9;
-        border-radius: 6px;
-        margin: 0 1rem;
-    }
-    .table-responsive::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 6px;
-    }
-    .table-responsive::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
-    }
-
-    .table-custom {
-        width: 100%;
-        border-collapse: separate;
-        border-spacing: 0;
-        white-space: nowrap;
-    }
-
-    .table-custom th {
-        background-color: var(--dash-bg);
-        color: var(--dash-text);
-        font-weight: 600;
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        padding: 1rem;
-        border-bottom: 1px solid var(--dash-border);
-        border-right: 1px solid var(--dash-border);
-        vertical-align: middle;
-    }
-
-    .table-custom th:last-child {
-        border-right: none;
-    }
-
-    .table-custom td {
-        padding: 0.875rem 1rem;
-        border-bottom: 1px solid #f1f5f9;
-        border-right: 1px solid #f1f5f9;
-        vertical-align: middle;
-        color: #475569;
-        font-size: 0.875rem;
-    }
-
-    .table-custom td:last-child {
-        border-right: none;
-    }
-
-    .table-custom tbody tr:hover td {
-        background-color: #f8fafc;
-    }
-
-    /* Sticky First Columns */
-    .table-custom th:nth-child(1), 
-    .table-custom td:nth-child(1) {
-        position: sticky;
-        left: 0;
-        background-color: #ffffff;
-        z-index: 2;
-        width: 50px;
-        min-width: 50px;
-    }
-    
-    .table-custom th:nth-child(2), 
-    .table-custom td:nth-child(2) {
-        position: sticky;
-        left: 50px;
-        background-color: #ffffff;
-        z-index: 2;
-        min-width: 200px;
-        box-shadow: 2px 0 5px -2px rgba(0,0,0,0.08);
-    }
-
-    .table-custom th:nth-child(1), 
-    .table-custom th:nth-child(2) {
-        background-color: var(--dash-bg);
-        z-index: 3; 
-    }
-
-    /* Mini Input for Pretest/Posttest */
-    .input-mini {
-        width: 70px !important;
-        text-align: center;
-        padding: 0.375rem 0.5rem;
-        font-size: 0.875rem;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        transition: all 0.2s;
-        margin: 0 auto;
-    }
-    .input-mini:focus {
-        border-color: var(--dash-primary);
-        box-shadow: 0 0 0 3px var(--dash-primary-light);
-        outline: none;
-    }
-
-    /* Section Header */
-    .section-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 1.25rem 1.5rem;
-        border-bottom: 1px solid var(--dash-border);
-        background-color: #ffffff;
-    }
-
-    /* Empty State */
-    .empty-state {
-        background: #fffbeb;
-        border: 1px solid #fde68a;
-        border-radius: 12px;
-        padding: 40px;
-        text-align: center;
-        color: #b45309;
-        margin-bottom: 20px;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-    }
-</style>
-
 @include('components.pelatihan-selector', ['allPelatihan' => $allPelatihan ?? collect(), 'pelatihan' => $pelatihan ?? null])
-
-@if(!isset($pelatihan) || !$pelatihan)
-<div class="empty-state">
-    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: #f59e0b; opacity: 0.8; margin-bottom: 16px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-    <h5 class="fw-bold mb-2">Perhatian</h5>
-    <p class="mb-0" style="font-size: 15px;">Silakan pilih pelatihan terlebih dahulu pada menu di atas untuk melihat data borang rekapitulasi.</p>
-</div>
+@if(empty($pelatihan))
+<p class="kosong">Pilih pelatihan dulu untuk melihat rekapitulasinya.</p>
+@elseif($peserta->isEmpty())
+<p class="kosong">Belum ada peserta di pelatihan ini.</p>
 @else
-
-    <form action="{{ route('rekapitulasi.store') }}" method="POST">
-        @csrf
-        <div class="dashboard-card mb-5">
-            <div class="section-header flex-column flex-sm-row gap-3">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="bg-primary bg-opacity-10 text-primary p-2 rounded-3 d-flex align-items-center justify-content-center">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                    </div>
-                    <div>
-                        <h6 class="mb-0 fw-bold fs-5 text-dark">Rekapitulasi Nilai Peserta</h6>
-                        <small class="text-muted">Kelola nilai Pretest, Posttest, dan pantau rekap total.</small>
-                    </div>
-                </div>
-                <div class="d-flex align-items-center gap-2 w-100 w-sm-auto justify-content-center">
-                    <a href="{{ route('ranking.export') }}" target="_blank" class="btn btn-danger d-flex align-items-center gap-2 fw-medium px-4">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        Export Ranking PDF
-                    </a>
-                    <button type="submit" class="btn btn-primary d-flex align-items-center gap-2 fw-medium px-4">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-                        Simpan Rekap
-                    </button>
-                </div>
-            </div>
-            
-            <div class="card-body p-0">
-                <div class="d-block d-md-none text-center py-2 bg-light border-bottom text-muted" style="font-size: 0.75rem;">
-                    <i class="bi bi-arrows-collapse me-1"></i> Geser tabel ke kiri/kanan untuk melihat semua kolom
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table-custom text-center align-middle">
-                        <thead>
-                            <tr>
-                                <th class="text-center">#</th>
-                                <th class="text-start">Nama Peserta</th>
-                                <th class="text-start">Delegasi</th>
-                                <th class="bg-primary bg-opacity-10 text-primary">Pretest</th>
-                                <th class="bg-primary bg-opacity-10 text-primary">Posttest</th>
-                                <th class="bg-success bg-opacity-10 text-success">Hafalan</th>
-
-                                @foreach ($materiList as $materi)
-                                    <th>{{ $materi->nama_materi }}</th>
-                                @endforeach
-
-                                @foreach ($materiList as $pendalaman)
-                                    <th>{{ $pendalaman->nama_materi }}</th>
-                                @endforeach
-
-                                @foreach ($imamahList as $imamah)
-                                    <th>{{ $imamah->nama_kajian }}</th>
-                                @endforeach
-
-                                @foreach ($gamesList as $games)
-                                    <th>{{ $games->nama_games }}</th>
-                                @endforeach
-
-                                <th class="bg-light">Jumlah</th>
-                                <th class="bg-light">Rata-rata</th>
-                                <th class="bg-light">Predikat</th>
-                                <th class="bg-light">Keterangan</th>
-                                <th class="text-center">Aksi</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @foreach($peserta as $p)
-                                @php
-                                    $rata = $p->rata_akhir ?? 0;
-                                    $predikat = $p->predikat_akhir ?? 'E';
-                                    $keterangan = in_array($predikat, ['A', 'B', 'C']) ? 'Lulus' : 'Tidak Lulus';
-                                    
-                                    $badgePredikat = match($predikat) {
-                                        'A' => 'bg-success',
-                                        'B' => 'bg-primary',
-                                        'C' => 'bg-info text-dark',
-                                        default => 'bg-danger'
-                                    };
-                                    $badgeKeterangan = $keterangan == 'Lulus' ? 'bg-success' : 'bg-danger';
-                                @endphp
-                                <tr>
-                                    <td class="text-center text-muted fw-medium">{{ $loop->iteration }}</td>
-                                    <td class="text-start fw-bold text-dark">{{ $p->nama }}</td>
-                                    <td class="text-start text-muted">{{ $p->asal_pimpinan }}</td>
-                                    
-                                    <td class="bg-primary bg-opacity-10">
-                                        <input type="number" name="pretest[{{ $p->id }}]" class="input-mini" value="{{ $p->pretest ?? 0 }}">
-                                    </td>
-                                    <td class="bg-primary bg-opacity-10">
-                                        <input type="number" name="posttest[{{ $p->id }}]" class="input-mini" value="{{ $p->posttest ?? 0 }}">
-                                    </td>
-                                    <td class="bg-success bg-opacity-10 text-success fw-bold">
-                                        {{ $p->hafalan_score ?? 0 }}
-                                    </td>
-
-                                    @foreach ($materiList as $materi)
-                                        @php
-                                            $obs = $p->observasiProses->where('materi_id', $materi->id)->first();
-                                        @endphp
-                                        <td>{{ $obs ? $obs->afektif + $obs->psikomotorik + $obs->kognitif : 0 }}</td>
-                                    @endforeach
-
-                                    @foreach ($materiList as $materi)
-                                         @php
-                                            $obs = $p->observasiPendalaman->firstWhere('materi_id', $materi->id);
-                                        @endphp
-                                        <td>{{ $obs ? $obs->afektif + $obs->psikomotorik + $obs->kognitif : 0 }}</td>
-                                    @endforeach
-
-                                    @foreach ($imamahList as $materi)
-                                        @php
-                                            $obs = $p->observasiImamah->where('imamah_id', $materi->id)->first();
-                                        @endphp
-                                        <td>{{ $obs ? $obs->afektif + $obs->psikomotorik + $obs->kognitif : 0 }}</td>
-                                    @endforeach
-
-                                    @foreach ($gamesList as $materi)
-                                        @php
-                                            $obs = $p->observasiGames->where('games_id', $materi->id)->first();
-                                        @endphp
-                                        <td>{{ $obs ? $obs->afektif + $obs->psikomotorik + $obs->kognitif : 0 }}</td>
-                                    @endforeach
-
-                                    <td class="bg-light fw-bold text-dark">{{ $p->nilai_akhir ?? 0 }}</td>
-                                    <td class="bg-light fw-bold text-primary">{{ $rata }}</td>
-                                    <td class="bg-light">
-                                        <span class="badge {{ $badgePredikat }} rounded-pill px-3">{{ $predikat }}</span>
-                                    </td>
-                                    <td class="bg-light">
-                                        <span class="badge {{ $badgeKeterangan }} px-2 py-1">{{ $keterangan }}</span>
-                                    </td> 
-                                    
-                                    <td class="text-center">
-                                        <a href="{{ route('raport.export', $p->id) }}" target="_blank" class="btn btn-sm btn-danger d-inline-flex align-items-center gap-1 shadow-sm">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                                            PDF
-                                        </a>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            
-            <div class="card-footer bg-white border-top px-4 py-3">
-                <div class="d-flex align-items-center text-muted" style="font-size: 0.875rem;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-2 text-warning"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                    <span>Nilai <strong>Pretest & Posttest</strong> dapat diubah langsung di tabel, kemudian pastikan untuk klik tombol <strong class="text-dark">Simpan Rekap</strong>. Kolom lainnya dapat digeser (scroll) ke arah kanan.</span>
-                </div>
-            </div>
-        </div>
-    </form>
-    
+@php
+    $kunci = $pelatihan->terkunci();
+    // [judul, daftar sesi, kolom nama, relasi nilai, kolom kunci]
+    $kelompok = [
+        ['Materi', $materiList, 'nama_materi', 'observasiProses', 'materi_id'],
+        ['Pendalaman', $materiList, 'nama_materi', 'observasiPendalaman', 'materi_id'],
+        ['Imamah', $imamahList, 'nama_kajian', 'observasiImamah', 'imamah_id'],
+        ['Games', $gamesList, 'nama_games', 'observasiGames', 'games_id'],
+    ];
+@endphp
+<div class="kepala">
+    <label class="rk-pilih"><input type="checkbox" id="rkRinci"> Tampilkan nilai tiap sesi</label>
+    <a class="tmb besar" href="{{ route('ranking.export') }}">Unduh peringkat (PDF)</a>
+</div>
+<form action="{{ route('rekapitulasi.store') }}" method="POST" id="rk" novalidate>
+    @csrf
+    <div class="papan geser">
+        <table class="tbl rk">
+            <thead>
+                <tr>
+                    <th class="nm">Nama</th><th>Pretest</th><th>Posttest</th><th class="ang">Hafalan</th>
+                    @foreach($kelompok as [$judul, $sesi, $nama])
+                        <th class="ang rk-rata">{{ $judul }}</th>
+                        @foreach($sesi as $x)<th class="rk-sesi"><span class="sub">{{ $judul }}</span>{{ $x->$nama }}</th>@endforeach
+                    @endforeach
+                    <th class="ang">Rata-rata</th><th>Predikat</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach($peserta as $p)
+                <tr>
+                    <td class="nm">{{ $loop->iteration }}. {{ $p->nama }}<span class="sub">{{ $p->asal_pimpinan }}</span></td>
+                    @foreach(['pretest', 'posttest'] as $tes)
+                    <td><input type="number" inputmode="numeric" min="0" max="100" name="{{ $tes }}[{{ $p->id }}]" value="{{ $p->$tes ?? 0 }}" aria-label="{{ ucfirst($tes) }} {{ $p->nama }}" @class(['rk-isi', 'salah' => $p->$tes > 100]) @disabled($kunci)></td>
+                    @endforeach
+                    <td class="ang">{{ round($p->hafalan_score, 1) }}</td>
+                    @foreach($kelompok as [$judul, $sesi, $nama, $relasi, $fk])
+                        @php
+                            $isi = $p->$relasi->keyBy($fk);
+                            $n   = $sesi->map(fn($x) => ($o = $isi->get($x->id)) ? $o->afektif + $o->kognitif + $o->psikomotorik : null);
+                        @endphp
+                        <td class="ang rk-rata">{{ ($ada = $n->filter(fn($v) => !is_null($v)))->count() ? round($ada->avg(), 1) : '-' }}</td>
+                        @foreach($n as $v)<td class="ang rk-sesi">{{ $v ?? '-' }}</td>@endforeach
+                    @endforeach
+                    <td class="ang"><strong>{{ $p->rata_akhir }}</strong></td>
+                    <td>{{ $p->predikat_akhir }}<span class="sub">{{ in_array($p->predikat_akhir, ['A', 'B', 'C']) ? 'Lulus' : 'Telah mengikuti' }}</span></td>
+                    <td><a class="tmb" href="{{ route('raport.export', $p->id) }}">Raport</a></td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
+    @if($peserta->contains(fn($p) => max($p->pretest, $p->posttest) > 100))
+    <p class="alert alert-warning">Nilai yang ditandai merah lebih dari 100, jadi rata-rata dan predikat peserta itu terlalu tinggi. Betulkan dulu sebelum raport dan syahadahnya dibagikan.</p>
+    @endif
+    <p class="sub">Peserta diurutkan dari rata-rata tertinggi. Kolom Materi, Pendalaman, Imamah, dan Games adalah rata-rata sesi yang sudah dinilai. Hitungannya sama dengan raport dan syahadah.</p>
+    <div class="bar-simpan" id="rkBar" hidden><span id="rkTeks" role="status"></span><button type="submit" class="tmb utama besar">Simpan</button></div>
+</form>
+@push('styles')
+<style>
+.rk{white-space:nowrap}.rk .nm{position:sticky;left:0;z-index:2;background:#fff;min-width:200px;max-width:240px;white-space:normal;box-shadow:1px 0 0 var(--border-light)}.rk th.nm{background:#f1f4f8;z-index:3}
+.rk-sesi{display:none}.rk.rinci-on .rk-sesi{display:table-cell}.rk th.rk-sesi{white-space:normal;min-width:130px;vertical-align:bottom}.rk.rinci-on .rk-rata{background:#f1f4f8;font-weight:600}
+.tbl.rk td,.tbl.rk th{padding-left:9px;padding-right:9px}.rk-isi{width:66px;min-height:42px;padding:0 8px;border:1px solid #9aa4b1;border-radius:7px;font-size:16px;text-align:right;background:#fff;color:inherit}.rk-isi:disabled{border-color:transparent;background:none}.rk-isi.salah{border:2px solid #c81e28;color:#b3161f}.rk-isi.ubah{background:var(--primary-light);border-color:var(--primary)}
+.rk-pilih{display:flex;align-items:center;gap:10px;min-height:44px}.rk-pilih input{width:22px;height:22px;accent-color:var(--primary)}
+@media(max-width:768px){.rk .nm{min-width:150px;max-width:150px}.tbl.rk td,.tbl.rk th{padding-left:10px;padding-right:10px}}
+</style>
+@endpush
+@push('scripts')
+<script>
+(function () {
+    const f = document.getElementById('rk'), bar = document.getElementById('rkBar'), teks = document.getElementById('rkTeks');
+    const isi = [...f.querySelectorAll('.rk-isi')];
+    const beda = x => x.value !== x.defaultValue, salah = x => x.value === '' ? false : !(+x.value >= 0 && +x.value <= 100);
+    let kirim = false;
+    function cek() {
+        isi.forEach(x => { x.classList.toggle('ubah', beda(x)); x.classList.toggle('salah', salah(x)); });
+        const n = isi.filter(beda).length; bar.hidden = !n;
+        teks.textContent = isi.some(x => beda(x) && salah(x)) ? 'Nilai harus antara 0 dan 100.' : n + ' nilai belum disimpan';
+        return n;
+    }
+    f.addEventListener('input', cek);
+    f.addEventListener('submit', e => {
+        if (isi.some(x => beda(x) && salah(x))) { e.preventDefault(); isi.find(x => beda(x) && salah(x)).focus(); return; }
+        // Hanya baris yang berubah yang dikirim, jadi tidak menimpa isian orang lain
+        f.querySelectorAll('tbody tr').forEach(tr => { const x = [...tr.querySelectorAll('.rk-isi')]; if (!x.some(beda)) x.forEach(y => { y.disabled = true; }); });
+        kirim = true;
+    });
+    addEventListener('beforeunload', e => { if (!kirim && cek()) { e.preventDefault(); e.returnValue = ''; } });
+    document.getElementById('rkRinci').addEventListener('change', e => f.querySelector('.rk').classList.toggle('rinci-on', e.target.checked));
+})();
+</script>
+@endpush
 @endif
 @endsection

@@ -51,6 +51,7 @@ class HafalanController extends Controller
         if (!$pelatihan) {
             return redirect()->back()->with('error', 'Tidak ada pelatihan aktif.');
         }
+        $pelatihan->tolakJikaTerkunci();
 
         $ayat   = AyatPelatihan::where('pelatihan_id', $pelatihan->id)->orderBy('urutan')->get();
         $jumlah = $ayat->count();
@@ -107,7 +108,9 @@ class HafalanController extends Controller
     public function destroy($id)
     {
         $hafalan = HafalanNilai::findOrFail($id);
-        $this->pastikanAksesPeserta(Peserta::with('pelatihan')->find($hafalan->peserta_id));
+        $pemilik = Peserta::with('pelatihan')->find($hafalan->peserta_id);
+        $this->pastikanAksesPeserta($pemilik);
+        $pemilik->pelatihan?->tolakJikaTerkunci();
         $hafalan->delete();
         return redirect()->route('hafalan.index')->with('success', 'Data hafalan dihapus.');
     }

@@ -56,7 +56,30 @@ class AdminController extends Controller
         $semuaPelatihanAdmin = Pelatihan::where('admin_id', $this->adminId())->get();
         $breakdown           = \App\Http\Controllers\Superadmin\SuperadminController::hitungBreakdown($semuaPelatihanAdmin);
 
+        // Kemajuan penilaian tiap pelatihan aktif: berapa yang sudah dinilai dari seharusnya
+        $kemajuan = [];
+        foreach ($pelatihansAktif as $pa) {
+            $ids    = $pa->pesertas->pluck('id');
+            $jumlah = $ids->count();
+            foreach (\App\Support\IndikatorPenilaian::daftar() as $jenis => $j) {
+                $item = $j['item']::where('pelatihan_id', $pa->id)->pluck('id');
+                $kemajuan[$pa->id][] = [
+                    'nama'  => $j['judul'],
+                    'url'   => ['materi' => 'keaktifan.index', 'pendalaman' => 'observasiPendalaman.index', 'imamah' => 'observasiImamahKajian.index', 'games' => 'observasigames.index'][$jenis],
+                    'sudah' => $j['nilai']::whereIn('peserta_id', $ids)->whereIn($j['kunci'], $item)->count(),
+                    'semua' => $item->count() * $jumlah,
+                ];
+            }
+            $kemajuan[$pa->id][] = [
+                'nama'  => 'Hafalan',
+                'url'   => 'hafalan.index',
+                'sudah' => \App\Models\HafalanNilai::whereIn('peserta_id', $ids)->distinct()->count('peserta_id'),
+                'semua' => $pa->ayatPelatihan()->exists() ? $jumlah : 0,
+            ];
+        }
+
         return view('admin.dashboard', compact(
+            'kemajuan',
             'admin',
             'totalPelatihan',
             'aktifPelatihan',

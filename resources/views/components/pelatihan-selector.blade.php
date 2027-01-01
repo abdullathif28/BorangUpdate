@@ -19,7 +19,7 @@
     @if($terpilih && $terpilih->status !== 'aktif')
         <p>
             @if($terpilih->status === 'pending') Pelatihan ini belum disetujui Super Admin, jadi sebagian fitur mungkin belum tersedia.
-            @elseif($terpilih->status === 'selesai') Pelatihan ini sudah selesai. Mengubah nilai akan mengubah raport dan syahadahnya.
+            @elseif($terpilih->status === 'selesai') Pelatihan ini sudah selesai dan dikunci. Datanya hanya bisa dilihat. Untuk mengoreksi, minta Super Admin membukanya lagi.
             @elseif($terpilih->status === 'ditolak') Pelatihan ini ditolak oleh Super Admin.
             @endif
         </p>

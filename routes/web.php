@@ -13,9 +13,6 @@ use App\Http\Controllers\HafalanController;
 use App\Http\Controllers\PelatihanController;
 use App\Http\Controllers\PelatihanContextController;
 use App\Http\Controllers\Keaktifan\KeaktifanController;
-use App\Http\Controllers\Keaktifan\ObservasiPascaController;
-use App\Http\Controllers\keaktifan\ObservasiPraController;
-use App\Http\Controllers\KultumController;
 use App\Http\Controllers\NotulensiController;
 use App\Http\Controllers\ObservasigamesController;
 use App\Http\Controllers\ObservasiImamahKajianController;
@@ -146,8 +143,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/syahadah/{peserta_id}/export', [SyahadahController::class, 'export'])->name('syahadah.export');
         Route::get('/syahadah/{peserta_id}/preview', [SyahadahController::class, 'preview'])->name('syahadah.preview');
 
-        // Kultum
-        Route::resource('kultum', KultumController::class);
     });
 
     // ============================================================
@@ -161,9 +156,6 @@ Route::middleware('auth')->group(function () {
             Route::post("/penilaian/$jenis", [PenilaianController::class, 'simpan'])->defaults('jenis', $jenis)->name("penilaian.$jenis");
         }
         Route::resource('observasiPendalaman', ObservasiPendalamanController::class);
-        Route::post('/observasipra/store', [ObservasiPraController::class, 'store'])->name('observasipra.store');
-        Route::post('/observasipasca/store', [ObservasiPascaController::class, 'store'])->name('observasipasca.store');
-        Route::resource('keaktifan/pra', ObservasiPraController::class)->only(['index', 'store']);
     });
 
     // Imamah + Hafalan — Admin + IOT

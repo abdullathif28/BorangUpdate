@@ -30,7 +30,9 @@ class PenilaianController extends Controller
         ]);
 
         $item = $j['item']::findOrFail($data['item_id']);
-        $this->pastikanAksesPelatihan(Pelatihan::find($item->pelatihan_id));
+        $pelatihan = Pelatihan::find($item->pelatihan_id);
+        $this->pastikanAksesPelatihan($pelatihan);
+        $pelatihan?->tolakJikaTerkunci();
         $peserta = $this->pesertaSah((int) $item->pelatihan_id);
 
         DB::transaction(function () use ($data, $j, $jenis, $item, $peserta) {

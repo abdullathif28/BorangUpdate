@@ -16,6 +16,18 @@ class PelatihanController extends Controller
 {
     use PelatihanContext;
 
+    /**
+     * Daftar jenis pelatihan baku.
+     * Poin 3: nama pelatihan dipilih dari dropdown, bukan input bebas.
+     */
+    public static array $jenisPelatihan = [
+        'PKDTM 1'        => 'Pelatihan Kader Dasar Taruna Melati 1 (PKDTM 1)',
+        'PKMTM 2'        => 'Pelatihan Kader Muda Taruna Melati 2 (PKMTM 2)',
+        'PKMTM 3'        => 'Pelatihan Kader Madya Taruna Melati 3 (PKMTM 3)',
+        'PKPTMU'         => 'Pelatihan Kader Paripurna Taruna Melati Utama (PKPTMU)',
+        'Pelatihan Lainnya' => 'Pelatihan Lainnya',
+    ];
+
     public function index()
     {
         $user = Auth::user();
@@ -30,22 +42,22 @@ class PelatihanController extends Controller
 
     public function create()
     {
-        return view('pelatihan.create');
+        $jenisPelatihan = self::$jenisPelatihan;
+        return view('pelatihan.create', compact('jenisPelatihan'));
     }
 
     public function destroy($id)
     {
-        $user = Auth::user();
+        $user      = Auth::user();
         $pelatihan = Pelatihan::findOrFail($id);
 
-        // Admin hanya bisa hapus pelatihan miliknya
         if ($user->isAdmin() && $pelatihan->admin_id !== $user->id) {
             abort(403);
         }
+        $pelatihan->tolakJikaTerkunci();
 
-        // Clear session if this was the active pelatihan
-        if (session('pelatihan_aktif_id') == $id) {
-            session()->forget('pelatihan_aktif_id');
+        if (session('pelatihan_konteks_id') == $id) {
+            session()->forget('pelatihan_konteks_id');
         }
 
         $pelatihan->delete();
@@ -55,38 +67,68 @@ class PelatihanController extends Controller
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            'nama_lfp'         => 'required|string|max:255',
-            'email_lfp'        => 'required|email|max:255',
-            'nama_mot'         => 'required|string|max:255',
-            'nba_mot'          => 'required|string|max:255',
-            'nama_asisten_mot' => 'required|string|max:255',
-            'hp_asisten_mot'   => 'required|string|max:15',
-            'nama_pelatihan'   => 'required|string|max:255',
-            'penyelenggara'    => 'required|string|max:255',
-            'nama_ketum'       => 'required|string|max:255',
-            'nba_ketum'        => 'required|string|max:255',
-            'tanggal_pelatihan'=> 'required|date',
-            'tempat_pelatihan' => 'required|string|max:255',
-            'jumlah_materi'    => 'required|integer',
-            'jumlah_fgd'       => 'required|integer',
-            'jumlah_hafalan'   => 'required|integer',
-            'jumlah_kajian'    => 'required|integer',
-            'jumlah_games'     => 'required|integer',
-            'nama_materi'      => 'required|array|min:1',
-            'nama_materi.*'    => 'required|string',
-            'nama_kajian'      => 'required|array|min:1',
-            'nama_kajian.*'    => 'required|string',
-            'nama_games'       => 'required|array|min:1',
-            'nama_games.*'     => 'required|string',
-            'nama_ayat'        => 'required|array|min:1',
-            'nama_ayat.*'      => 'required|string',
+            'nama_lfp'              => 'required|string|max:255',
+            'email_lfp'             => 'required|email|max:255',
+            'nama_mot'              => 'required|string|max:255',
+            'nba_mot'               => 'required|string|max:255',
+            'nama_asisten_mot'      => 'required|string|max:255',
+            'hp_asisten_mot'        => 'required|string|max:15',
+            // Poin 3: nama_pelatihan_pilihan dari dropdown
+            'nama_pelatihan_pilihan'=> 'required|string',
+            // Jika pilih "Pelatihan Lainnya", wajib isi nama_pelatihan_custom
+            'nama_pelatihan_custom' => 'required_if:nama_pelatihan_pilihan,Pelatihan Lainnya|nullable|string|max:255',
+            'penyelenggara'         => 'required|string|max:255',
+            'nama_ketum'            => 'required|string|max:255',
+            'nba_ketum'             => 'required|string|max:255',
+            // Poin 3: tanggal_mulai + tanggal_selesai (menggantikan tanggal_pelatihan)
+            'tanggal_mulai'         => 'required|date',
+            'tanggal_selesai'       => 'required|date|after_or_equal:tanggal_mulai',
+            'tempat_pelatihan'      => 'required|string|max:255',
+            'jumlah_materi'         => 'required|integer|min:1',
+            'jumlah_fgd'            => 'required|integer|min:1',
+            'jumlah_hafalan'        => 'required|integer|min:1',
+            'jumlah_kajian'         => 'required|integer|min:1',
+            'jumlah_games'          => 'required|integer|min:1',
+            'nama_materi'           => 'required|array|min:1',
+            'nama_materi.*'         => 'required|string',
+            'nama_kajian'           => 'required|array|min:1',
+            'nama_kajian.*'         => 'required|string',
+            'nama_games'            => 'required|array|min:1',
+            'nama_games.*'          => 'required|string',
+            'nama_ayat'             => 'required|array|min:1',
+            'nama_ayat.*'           => 'required|string',
         ]);
 
-        $validatedData['admin_id']           = Auth::id();
-        $validatedData['status']             = 'pending';
-        $validatedData['token_pendaftaran']  = Pelatihan::generateToken();
+        // Tentukan nama pelatihan final
+        if ($request->nama_pelatihan_pilihan === 'Pelatihan Lainnya') {
+            $namaPelatihan = trim($request->nama_pelatihan_custom);
+        } else {
+            $namaPelatihan = $request->nama_pelatihan_pilihan;
+        }
 
-        $pelatihan = Pelatihan::create($validatedData);
+        $pelatihan = Pelatihan::create([
+            'admin_id'           => Auth::id(),
+            'status'             => 'pending',
+            'token_pendaftaran'  => Pelatihan::generateToken(),
+            'nama_lfp'           => $validatedData['nama_lfp'],
+            'email_lfp'          => $validatedData['email_lfp'],
+            'nama_mot'           => $validatedData['nama_mot'],
+            'nba_mot'            => $validatedData['nba_mot'],
+            'nama_asisten_mot'   => $validatedData['nama_asisten_mot'],
+            'hp_asisten_mot'     => $validatedData['hp_asisten_mot'],
+            'nama_pelatihan'     => $namaPelatihan,
+            'penyelenggara'      => $validatedData['penyelenggara'],
+            'nama_ketum'         => $validatedData['nama_ketum'],
+            'nba_ketum'          => $validatedData['nba_ketum'],
+            'tanggal_mulai'      => $validatedData['tanggal_mulai'],
+            'tanggal_selesai'    => $validatedData['tanggal_selesai'],
+            'tempat_pelatihan'   => $validatedData['tempat_pelatihan'],
+            'jumlah_materi'      => $validatedData['jumlah_materi'],
+            'jumlah_fgd'         => $validatedData['jumlah_fgd'],
+            'jumlah_hafalan'     => $validatedData['jumlah_hafalan'],
+            'jumlah_kajian'      => $validatedData['jumlah_kajian'],
+            'jumlah_games'       => $validatedData['jumlah_games'],
+        ]);
 
         // FGD
         for ($i = 1; $i <= $request->jumlah_fgd; $i++) {
@@ -120,7 +162,7 @@ class PelatihanController extends Controller
             ]);
         }
 
-        // Ayat Hafalan (dynamic)
+        // Ayat Hafalan
         foreach ($validatedData['nama_ayat'] as $urutan => $ayat) {
             AyatPelatihan::create([
                 'pelatihan_id' => $pelatihan->id,
@@ -135,10 +177,9 @@ class PelatihanController extends Controller
 
     public function show($id)
     {
-        $user     = Auth::user();
+        $user      = Auth::user();
         $pelatihan = Pelatihan::with(['fgd', 'materi', 'pesertas', 'ayatPelatihan', 'imamahKajian', 'games'])->findOrFail($id);
 
-        // Admin hanya bisa lihat miliknya
         if ($user->isAdmin() && $pelatihan->admin_id !== $user->id) {
             abort(403);
         }

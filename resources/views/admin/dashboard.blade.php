@@ -1,95 +1,80 @@
 @extends('layouts.admin')
-@section('title', 'Dashboard Admin')
-@section('page-title', 'Dashboard')
-@section('page-subtitle', ($admin->nama_pimpinan ?? '-') . ' - ' . ($admin->tingkat_pimpinan ?? '-'))
+@section('title', 'Beranda')
+@section('page-title', 'Beranda')
+@section('page-subtitle', '')
 
 @section('content')
 
-@if($admin->status === 'approved')
-<div class="grid-4">
-    <div class="stat-card">
-        <div class="stat-icon primary"><i class="fas fa-chalkboard-teacher"></i></div>
-        <div class="stat-info"><h3>{{ $totalPelatihan }}</h3><p>Total Pelatihan</p></div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon success"><i class="fas fa-check-circle"></i></div>
-        <div class="stat-info"><h3>{{ $aktifPelatihan }}</h3><p>Pelatihan Aktif</p></div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon warning"><i class="fas fa-clock"></i></div>
-        <div class="stat-info"><h3>{{ $pendingPelatihan }}</h3><p>Menunggu Konfirmasi</p></div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon danger"><i class="fas fa-users"></i></div>
-        <div class="stat-info"><h3>{{ $totalPeserta }}</h3><p>Total Peserta</p></div>
-    </div>
+@if($admin->status !== 'approved')
+<div class="papan isi">
+    <h2>Akun Anda menunggu persetujuan</h2>
+    <p>Super Admin akan memeriksa pendaftaran Anda. Setelah disetujui, Anda bisa mendaftarkan pelatihan.</p>
 </div>
-
-<div class="grid-2">
-    <div class="card">
-        <div class="card-header">
-            <h6><i class="fas fa-chalkboard-teacher" style="margin-right:8px;color:#0f4c81"></i>Pelatihan Saya</h6>
-            <a href="{{ route('pelatihan.create') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus"></i> Tambah</a>
-        </div>
-        <div style="padding:0">
-            <table>
-                <thead>
-                    <tr><th>Nama Pelatihan</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr>
-                </thead>
-                <tbody>
-                    @forelse($recentPelatihan as $p)
-                    <tr>
-                        <td>
-                            <div style="font-weight:600;font-size:13px">{{ $p->nama_pelatihan }}</div>
-                            <div style="font-size:11px;color:#718096">{{ $p->tempat_pelatihan }}</div>
-                        </td>
-                        <td class="text-sm">{{ \Carbon\Carbon::parse($p->tanggal_pelatihan)->format('d M Y') }}</td>
-                        <td>{!! $p->getStatusBadge() !!}</td>
-                        <td>
-                            <a href="{{ route('pelatihan.show', $p->id) }}" class="btn btn-sm btn-secondary">
-                                <i class="fas fa-eye"></i>
-                            </a>
-                        </td>
-                    </tr>
-                    @empty
-                    <tr><td colspan="4" style="text-align:center;padding:24px;color:#718096">Belum ada pelatihan</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <h6><i class="fas fa-user-tag" style="margin-right:8px;color:#0f4c81"></i>Tim Saya</h6>
-            <a href="{{ route('admin.subrole.create') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus"></i> Tambah</a>
-        </div>
-        <div style="padding:22px">
-            <p style="font-size:13px;color:#718096;margin-bottom:16px">
-                Total: <strong>{{ $totalSubRole }}</strong> anggota tim
-            </p>
-            <div style="display:flex;gap:12px;flex-wrap:wrap">
-                <a href="{{ route('admin.subrole.index') }}" class="btn btn-outline">
-                    <i class="fas fa-mosque"></i> IOT
-                </a>
-                <a href="{{ route('admin.subrole.index') }}" class="btn btn-outline">
-                    <i class="fas fa-gamepad"></i> MOG
-                </a>
-                <a href="{{ route('admin.subrole.index') }}" class="btn btn-outline">
-                    <i class="fas fa-clipboard-list"></i> Observer
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
-
 @else
-<div class="alert alert-warning" style="font-size:15px">
-    <i class="fas fa-clock" style="font-size:24px"></i>
-    <div>
-        <strong>Akun Anda sedang dalam proses review</strong><br>
-        <span style="font-size:13px">Pendaftaran Anda sedang menunggu persetujuan Super Admin. Anda akan mendapat notifikasi setelah disetujui.</span>
+
+@forelse($pelatihansAktif as $pa)
+<section class="papan isi">
+    <div class="kepala">
+        <div>
+            <h2>{{ $pa->nama_pelatihan }}</h2>
+            <p>{{ $pa->tempat_pelatihan }}, {{ $pa->getTanggalFormatted() }}. {{ $pa->pesertas->count() }} peserta.</p>
+        </div>
+        <div class="aksi">
+            <a class="tmb utama" href="{{ route('keaktifan.index', ['pelatihan_id' => $pa->id]) }}">Mulai menilai</a>
+            <a class="tmb" href="{{ route('peserta.index', ['pelatihan_id' => $pa->id]) }}">Peserta</a>
+            <a class="tmb" href="{{ route('pelatihan.show', $pa->id) }}">Detail</a>
+        </div>
     </div>
+    @if($pa->token_pendaftaran)
+    <div class="tautan">
+        <div>Token pendaftaran peserta <span class="kode" style="font-size:18px">{{ $pa->token_pendaftaran }}</span></div>
+        <button type="button" class="tmb" data-salin="{{ url('/daftar-peserta?token=' . $pa->token_pendaftaran) }}">Salin link pendaftaran</button>
+    </div>
+    @endif
+    @if($pa->pesertas->isEmpty())
+        <p class="sub" style="margin-top:12px">Belum ada peserta. Bagikan link pendaftaran di atas, atau tambahkan lewat Peserta.</p>
+    @else
+    <div class="maju">
+        @foreach($kemajuan[$pa->id] as $k)
+            @continue($k['semua'] === 0)
+            <a href="{{ route($k['url'], ['pelatihan_id' => $pa->id]) }}">{{ $k['nama'] }}<span>{{ min($k['sudah'], $k['semua']) }} dari {{ $k['semua'] }}</span><i style="--p:{{ min(100, round($k['sudah'] / $k['semua'] * 100)) }}%"></i></a>
+        @endforeach
+    </div>
+    <p class="sub" style="margin-top:12px">Angka menunjukkan penilaian yang sudah masuk, yaitu jumlah peserta dikali jumlah sesi.</p>
+    @endif
+</section>
+@empty
+<section class="papan isi">
+    <h2>Belum ada pelatihan yang berjalan</h2>
+    <p style="margin:4px 0 14px">@if($pendingPelatihan > 0){{ $pendingPelatihan }} pelatihan masih menunggu persetujuan Super Admin.@else Daftarkan pelatihan dulu untuk mulai menilai.@endif</p>
+    <a class="tmb utama besar" href="{{ route('pelatihan.create') }}">Daftarkan pelatihan</a>
+</section>
+@endforelse
+
+<div class="angka4">
+    <a href="{{ route('pelatihan.index') }}"><b>{{ $totalPelatihan }}</b><span>Pelatihan</span></a>
+    <div><b>{{ $pendingPelatihan }}</b><span>Menunggu persetujuan</span></div>
+    <div><b>{{ $totalPeserta }}</b><span>Peserta</span></div>
+    <a href="{{ route('admin.subrole.index') }}"><b>{{ $totalSubRole }}</b><span>Tim penilai</span></a>
 </div>
+
+@if($recentPelatihan->isNotEmpty())
+<div class="kepala"><h2>Pelatihan terbaru</h2><a class="tmb" href="{{ route('pelatihan.index') }}">Lihat semua</a></div>
+<div class="papan">
+    <table class="tbl kartu">
+        <thead><tr><th>Pelatihan</th><th>Tanggal</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach($recentPelatihan as $p)
+            <tr>
+                <td>{{ $p->nama_pelatihan }}<span class="sub">{{ $p->tempat_pelatihan }}</span></td>
+                <td data-l="Tanggal">{{ $p->getTanggalShort() }}</td>
+                <td data-l="Status">{!! $p->getStatusBadge() !!}</td>
+                <td class="aksi-sel"><div class="aksi"><a class="tmb" href="{{ route('pelatihan.show', $p->id) }}">Detail</a></div></td>
+            </tr>
+        @endforeach
+        </tbody>
+    </table>
+</div>
+@endif
 @endif
 @endsection

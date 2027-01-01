@@ -66,6 +66,8 @@ class ObservasigamesController extends Controller
             return back()->with('error', 'Data tidak valid untuk pelatihan ini.');
         }
 
+        \App\Models\Pelatihan::find($item->pelatihan_id)?->tolakJikaTerkunci();
+
         if ($request->has('absensi')) {
             // Peserta atau item di luar pelatihan ini diabaikan
             foreach ($this->isianBorangSah(\App\Models\games::class, (int) $item->pelatihan_id, $request->input('absensi')) as [$materiId, $pesertaId, $namaPeserta, $isHadir]) {

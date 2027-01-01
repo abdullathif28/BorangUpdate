@@ -69,7 +69,10 @@ class SuperadminController extends Controller
         $semuaPelatihan  = Pelatihan::all();
         $breakdown       = self::hitungBreakdown($semuaPelatihan);
 
+        $menunggu = Pelatihan::with('admin')->where('status', 'pending')->latest()->get();
+
         return view('superadmin.dashboard', compact(
+            'menunggu',
             'totalAdmin', 'pendingAdmin', 'totalPelatihan',
             'pendingPelatihan', 'aktifPelatihan', 'totalPeserta',
             'recentPelatihan', 'recentAdmins',

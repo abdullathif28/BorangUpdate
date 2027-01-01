@@ -1,5 +1,8 @@
 @extends('layouts.admin')
 
+@section('page-title', 'Notulensi')
+@section('page-subtitle', $notulensi->materi->nama_materi ?? '')
+
 @section('content')
 
 
@@ -21,7 +24,7 @@
                             </div>
                             <div class="col-md-6">
                                 <label>Materi</label>
-                                <input type="text" class="form-control" value="{{ $notulensi->materi->nama_materi }}" disabled>
+                                <input type="text" class="form-control" value="{{ $notulensi->materi->nama_materi ?? '-' }}" disabled>
                             </div>
                         </div>
 
@@ -96,9 +99,9 @@
                             </div>
                         @endforeach
 
-                        <div class="d-flex justify-content-end mt-4">
-                            <a href="{{ route('notulensi.exportPdf', $notulensi->id) }}" class="btn btn-danger me-2">Ekspor PDF</a>
-                            <button type="submit" class="btn btn-success">Simpan Perubahan</button>
+                        <div class="aksi">
+                            <a href="{{ route('notulensi.exportPdf', $notulensi->id) }}" class="tmb besar">Unduh PDF</a>
+                            <button type="submit" class="tmb utama besar">Simpan Perubahan</button>
                         </div>
                         
                        

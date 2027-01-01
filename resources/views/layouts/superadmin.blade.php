@@ -459,7 +459,7 @@
             <div class="nav-section-title">Utama</div>
             <div class="nav-item">
                 <a href="{{ route('superadmin.dashboard') }}" class="{{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}">
-                    <div class="nav-icon"><i class="fas fa-chart-pie"></i></div> <span>Dashboard</span>
+                    <div class="nav-icon"><i class="fas fa-chart-pie"></i></div> <span>Beranda</span>
                 </a>
             </div>
 
@@ -554,6 +554,7 @@
         @yield('content')
     </main>
 
+    @include('layouts._konfirmasi')
     @stack('scripts')
     @stack('js')
     
@@ -573,7 +574,7 @@
             if(overlay) overlay.addEventListener('click', toggleSidebar);
             
             window.addEventListener('resize', function() {
-                if (window.innerWidth > 768 && sidebar.classList.contains('active')) {
+                if (window.innerWidth > 1023 && sidebar.classList.contains('active')) {
                     toggleSidebar();
                 }
             });

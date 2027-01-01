@@ -33,6 +33,7 @@
         'item'      => $daftarItem->map(fn($i) => ['id' => $i->id, 'n' => $i->{$j['nama']}])->values(),
         'peserta'   => $peserta->map(fn($p) => ['id' => $p->id, 'n' => $p->nama, 'a' => $p->asal_pimpinan])->values(),
         'nilai'     => (object) $nilai,
+        'kunci'     => $pelatihan->terkunci(),
     ];
 @endphp
 
@@ -100,13 +101,14 @@
 .pn-pandu{background:#e9eef5;padding:10px 14px;font-size:15px;border-radius:0 0 8px 8px}.pn-satu .pn-pandu{border-radius:8px;margin:10px 0 2px}
 .pn-satu h2{font-size:22px;line-height:1.2;font-weight:700;margin-top:14px}
 .pn-org{width:100%;border-bottom:1px solid var(--border-light)!important;font-weight:600!important}.pn-org span.nm{flex:1;min-width:0;overflow-wrap:anywhere}.pn-org em{font-style:normal;color:var(--text-muted);padding-right:8px}.pn-org:disabled{opacity:.55;cursor:default}
-.pn-absen{padding:20px 0;font-size:17px}
+.pn-alat button:disabled{display:none}#pn .pn-cek button:disabled,#pn .pn-hadir button:disabled{cursor:default}#pn .pn-hadir button:disabled:not([aria-pressed=true]){opacity:.5}.pn-absen{padding:20px 0;font-size:17px}
 .pn-bawah{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #c5ccd5;z-index:90;padding:10px 16px;display:flex;align-items:center;gap:10px}
 .pn-total{flex:1;min-width:0;line-height:1.1}.pn-total b{font-size:26px}.pn-total small{display:block;font-size:14px;color:var(--text-muted)}.pn-total small.gagal{color:#b3261e;font-weight:600}
 .pn-bawah button{min-height:50px;border-radius:8px;font-weight:700!important;padding:0 18px}.pn-bawah .pn-mundur{border:1px solid #87909c;width:50px;padding:0;font-size:22px!important}.pn-bawah .pn-lanjut{background:var(--primary);color:#fff}
-@media(min-width:769px){.pn-bawah{left:var(--sidebar-width);padding:10px 32px}}
-@media(min-width:1000px){
-.pn-atas{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}.pn-pilih{width:440px}.pn-mode{border:0;margin:0}
+@media(min-width:601px){.pn-bawah{padding:10px 24px}.pn-org-grup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}}
+@media(min-width:1024px){.pn-bawah{left:var(--sidebar-width);padding:10px 32px}}
+@media(min-width:760px){
+.pn-atas{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}.pn-pilih{width:min(440px,100%)}.pn-mode{border:0;margin:0}
 .pn-dua{display:grid;grid-template-columns:270px minmax(0,1fr);gap:32px}.pn-dua.penuh{display:block}
 #pnDaftar{display:block;position:sticky;top:calc(var(--topbar-height) + 12px);align-self:start;max-height:calc(100vh - 180px);overflow:auto}.pn-dua.penuh #pnDaftar{display:none}
 .pn-cari button,#pn .pn-siapa .pn-ganti{display:none}#pnOrang button{min-height:48px}.pn-cari{padding-top:2px;background:var(--bg-body)}
@@ -127,7 +129,7 @@
     const I = D.indikator, P = D.peserta, ITEM = D.item, N = D.nilai;
     const ASPEK = [['afektif', 'Afektif'], ['kognitif', 'Kognitif'], ['psikomotorik', 'Psikomotorik']];
     const $ = id => document.getElementById(id);
-    const KOSONG = '0000000000';
+    const KOSONG = '0000000000', KUNCI = D.kunci;
     const aman = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
     // ---------- keadaan layar ----------
@@ -160,6 +162,7 @@
     taruh(D.simpanan, Object.keys(antre).length ? antre : null);
 
     function ubah(p, o) {
+        if (KUNCI) return;
         const k = kunci(p);
         N[k] = o;
         antre[k] = o;
@@ -186,6 +189,9 @@
                 galat = ''; tunggu = 0;
             } else if (r.status === 401 || r.status === 419) {
                 berhenti = true; galat = 'Login habis. Muat ulang halaman, nilai akan dikirim lagi';
+            } else if (r.status === 423) {
+                berhenti = true; galat = 'Pelatihan sudah dikunci. Nilai tidak tersimpan, muat ulang halaman';
+                Object.keys(antre).forEach(k => delete antre[k]);
             } else if (r.status === 403 || r.status === 404 || r.status === 422) {
                 berhenti = true; galat = 'Ditolak server. Muat ulang halaman';
                 paket.forEach(([k]) => delete antre[k]);
@@ -258,6 +264,7 @@
         $('pnMaju').hidden = !!st.mode; $('pnMaju').style.display = st.mode ? 'none' : '';
         st.mode ? perIndikator() : perPeserta();
         daftar(); status();
+        if (KUNCI) document.querySelectorAll('#pnLembar [data-k],#pnLembar [data-o],#pnLembar [data-do]:not([data-do=daftar])').forEach(b => { b.disabled = true; });
         taruh(LIHAT, { item: ITEM[st.i].id, p: P[st.p].id, mode: st.mode });
     }
     const naik = () => { const y = $('pnLembar').getBoundingClientRect().top + scrollY - 84; if (scrollY > y) scrollTo({ top: y }); };
@@ -267,7 +274,8 @@
     const balik = (c, k) => c.slice(0, k) + (c[k] === '1' ? '0' : '1') + c.slice(k + 1);
     const catat = daftarP => { batal = daftarP.map(p => [p, N[kunci(p)] || { c: KOSONG }]); };
 
-    document.addEventListener('click', e => {
+    const tanya = (judul, isi, ya, bahaya) => konfirmasi({ judul, isi, ya, bahaya });
+    document.addEventListener('click', async e => {
         const b = e.target.closest('#pn button, .pn-bawah button');
         if (!b) return;
         const d = b.dataset, o = data(st.p);
@@ -278,13 +286,29 @@
         if (d.q) { pandu = pandu === +d.q ? -1 : +d.q; gambar(); return fokus(`#pn [data-q="${d.q}"]`); }
         switch (d.do) {
             case 'daftar': $('pnDaftar').classList.add('buka'); document.body.style.overflow = 'hidden'; return;
-            case 'tidak': if (!o.t) { catat([st.p]); ubah(st.p, { c: KOSONG, t: true }); gambar(); } return;
-            case 'hadir': if (o.t) { batal = null; ubah(st.p, { c: KOSONG }); gambar(); } return;
-            case 'nol': catat([st.p]); ubah(st.p, { c: KOSONG, z: true }); return gambar();
-            case 'hapus': catat([st.p]); ubah(st.p, { c: KOSONG }); return gambar();
-            case 'semua1': catat([st.p]); ubah(st.p, { c: '1111111111' }); return gambar();
+            case 'tidak': {
+                if (o.t) return;
+                const n = total(o);
+                if (!await tanya(`Tandai ${P[st.p].n} tidak hadir?`, n ? `Nilainya yang sekarang ${n} akan menjadi 0.` : 'Nilai sesi ini menjadi 0.', 'Tidak hadir', true)) return;
+                catat([st.p]); ubah(st.p, { c: KOSONG, t: true }); return gambar();
+            }
+            case 'hadir':
+                if (!o.t) return;
+                if (!await tanya(`Ubah ${P[st.p].n} menjadi hadir?`, 'Tanda tidak hadirnya dihapus dan peserta ini perlu dinilai lagi.', 'Hadir')) return;
+                catat([st.p]); ubah(st.p, { c: KOSONG }); return gambar();
+            case 'nol':
+                if (!await tanya(`Beri nilai 0 untuk ${P[st.p].n}?`, 'Peserta hadir, tetapi tidak ada indikator yang terpenuhi.', 'Beri nilai 0')) return;
+                catat([st.p]); ubah(st.p, { c: KOSONG, z: true }); return gambar();
+            case 'hapus':
+                if (!await tanya(`Hapus nilai ${P[st.p].n}?`, `Nilai ${total(o)} dihapus dan peserta ini kembali belum dinilai.`, 'Hapus nilai', true)) return;
+                catat([st.p]); ubah(st.p, { c: KOSONG }); return gambar();
+            case 'semua1':
+                if (!await tanya(`Centang semua indikator untuk ${P[st.p].n}?`, 'Nilainya menjadi 100.', 'Centang semua')) return;
+                catat([st.p]); ubah(st.p, { c: '1111111111' }); return gambar();
             case 'semua2': {
-                const h = P.map((_, p) => p).filter(p => !data(p).t), penuh = h.every(p => ada(data(p), st.k));
+                const h = P.map((_, p) => p).filter(p => !data(p).t), penuh = h.every(p => ada(data(p), st.k)), n = h.filter(p => ada(data(p), st.k) === penuh).length;
+                if (!h.length) return;
+                if (!await tanya(penuh ? 'Kosongkan indikator ini?' : 'Centang indikator ini untuk semua yang hadir?', penuh ? `${n} peserta kehilangan 10 poin.` : `${n} peserta mendapat 10 poin.`, penuh ? 'Kosongkan' : 'Centang semua', penuh)) return;
                 catat(h);
                 h.forEach(p => { const x = data(p); if (ada(x, st.k) === penuh) ubah(p, { c: balik(x.c, st.k) }); });
                 return gambar();

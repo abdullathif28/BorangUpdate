@@ -63,7 +63,7 @@
                     $ranking  = $index + 1;
                     $rata     = $p->rata_akhir ?? 0;
                     $predikat = $p->predikat_akhir ?? 'E';
-                    $ket      = in_array($predikat, ['A', 'B', 'C']) ? 'Lulus' : 'Tidak Lulus';
+                    $ket      = in_array($predikat, ['A', 'B', 'C']) ? 'Lulus' : 'Telah mengikuti';
 
                     if ($ranking <= 10) {
                         $warna = 'hijau';

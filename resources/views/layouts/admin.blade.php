@@ -450,7 +450,6 @@
                 request()->routeIs('pelatihan.*')    => 'Pelatihan',
                 request()->routeIs('peserta.*')      => 'Data Peserta',
                 request()->routeIs('hafalan.*')      => 'Hafalan',
-                request()->routeIs('kultum.*')       => 'Kultum',
                 request()->routeIs('admin.subrole.*') => 'Tim Penilai',
                 request()->routeIs('profile')        => 'Akun Saya',
                 default                              => 'Beranda',
@@ -599,6 +598,7 @@
     </main>
     
     <!-- Scripts -->
+    @include('layouts._konfirmasi')
     @stack('scripts')
     @stack('js')
     <script>
@@ -617,7 +617,7 @@
             if(overlay) overlay.addEventListener('click', toggleSidebar);
             
             window.addEventListener('resize', function() {
-                if (window.innerWidth > 768 && sidebar.classList.contains('active')) {
+                if (window.innerWidth > 1023 && sidebar.classList.contains('active')) {
                     toggleSidebar();
                 }
             });

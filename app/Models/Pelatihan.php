@@ -195,4 +195,30 @@ class Pelatihan extends Model
 
         return $kode !== '' ? mb_substr($kode, 0, 20) : 'BD';
     }
+
+    /** Pelatihan yang sudah ditutup Super Admin hanya bisa dilihat. */
+    public function terkunci(): bool
+    {
+        return $this->status === 'selesai';
+    }
+
+    /**
+     * Dipanggil sebelum mengubah nilai atau peserta. Berlaku untuk semua peran,
+     * termasuk Super Admin, supaya raport dan syahadah yang sudah dibagikan
+     * tidak berubah tanpa sengaja. Untuk mengoreksi, pelatihannya dibuka dulu.
+     */
+    public function tolakJikaTerkunci(): void
+    {
+        if (!$this->terkunci()) {
+            return;
+        }
+
+        $pesan = 'Pelatihan ini sudah selesai dan dikunci, jadi datanya tidak bisa diubah. Super Admin bisa membukanya lewat Kelola Pelatihan.';
+
+        throw new \Illuminate\Http\Exceptions\HttpResponseException(
+            request()->expectsJson()
+                ? response()->json(['message' => $pesan], 423)
+                : redirect()->back()->with('error', $pesan)
+        );
+    }
 }
