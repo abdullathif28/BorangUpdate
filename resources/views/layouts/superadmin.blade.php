@@ -438,6 +438,7 @@
         }
     </style>
     @stack('styles')
+    @include('layouts._tema')
 </head>
 <body>
 
@@ -447,10 +448,10 @@
     <!-- Sidebar SYSTEM -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
-            <div class="brand-icon"><i class="fas fa-shield-halved"></i></div>
+            <div class="brand-icon">@include('layouts._logo')</div>
             <div class="brand-text">
-                <h6>BorangDigital</h6>
-                <small>Super Admin Panel</small>
+                <h6>Borang Digital</h6>
+                <small>Super Admin</small>
             </div>
         </div>
         
@@ -513,7 +514,7 @@
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="btn-logout">
-                    <i class="fas fa-power-off"></i> Keluar Aplikasi
+                    <i class="fas fa-power-off"></i> Keluar
                 </button>
             </form>
         </div>
@@ -525,7 +526,7 @@
             <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
             <div class="topbar-title-text">
                 <h5>@yield('page-title', 'Dashboard')</h5>
-                <small>@yield('page-subtitle', 'Super Admin Control Panel Suite')</small>
+                <small>@yield('page-subtitle', '')</small>
             </div>
         </div>
         <div class="topbar-badge">

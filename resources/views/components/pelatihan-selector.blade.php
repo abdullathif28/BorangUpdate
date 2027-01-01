@@ -1,24 +1,28 @@
+{{--
+    Pemilih pelatihan di halaman borang, peserta, dan rekapitulasi.
+    Menampilkan semua pelatihan milik admin, bukan hanya yang aktif.
+--}}
 @if(isset($allPelatihan) && $allPelatihan->count() > 0)
-<div class="card mb-3" style="background:#fff;border-left:4px solid #0f4c81">
-    <div class="card-body" style="padding:14px 20px">
-        <form method="POST" action="{{ route('pelatihan.set-aktif') }}" class="d-flex align-items-center gap-3" style="flex-wrap:wrap">
-            @csrf
-            <label style="font-size:13px;font-weight:600;color:#0f4c81;white-space:nowrap;margin:0">
-                <i class="fas fa-layer-group" style="margin-right:6px"></i>Pelatihan Aktif:
-            </label>
-            <select name="pelatihan_id" class="form-control form-select" style="max-width:360px;font-size:13px" onchange="this.form.submit()">
-                @foreach($allPelatihan as $p)
-                <option value="{{ $p->id }}" {{ (isset($pelatihan) && $pelatihan && $pelatihan->id == $p->id) ? 'selected' : '' }}>
-                    {{ $p->nama_pelatihan }} — {{ $p->penyelenggara }} ({{ $p->status }})
-                </option>
-                @endforeach
-            </select>
-            @if(isset($pelatihan) && $pelatihan)
-            <span class="badge" style="{{ $pelatihan->status === 'aktif' ? 'background:#d1fae5;color:#065f46' : 'background:#fef3c7;color:#92400e' }}">
-                {{ strtoupper($pelatihan->status) }}
-            </span>
+@php
+    $statusTeks = ['aktif' => 'aktif', 'pending' => 'menunggu persetujuan', 'selesai' => 'selesai', 'ditolak' => 'ditolak'];
+    $terpilih   = $pelatihan ?? null;
+@endphp
+<form method="POST" action="{{ route('pelatihan.set-aktif') }}" class="pilih-pelatihan">
+    @csrf
+    <label for="pilihPelatihan">Pelatihan</label>
+    <select name="pelatihan_id" id="pilihPelatihan" onchange="this.form.submit()">
+        @unless($terpilih)<option value="" disabled selected>Pilih pelatihan</option>@endunless
+        @foreach($allPelatihan as $p)
+            <option value="{{ $p->id }}" @selected($terpilih && $terpilih->id == $p->id)>{{ $p->nama_pelatihan }}, {{ $p->penyelenggara }}{{ $p->status === 'aktif' ? '' : ' (' . ($statusTeks[$p->status] ?? $p->status) . ')' }}</option>
+        @endforeach
+    </select>
+    @if($terpilih && $terpilih->status !== 'aktif')
+        <p>
+            @if($terpilih->status === 'pending') Pelatihan ini belum disetujui Super Admin, jadi sebagian fitur mungkin belum tersedia.
+            @elseif($terpilih->status === 'selesai') Pelatihan ini sudah selesai. Mengubah nilai akan mengubah raport dan syahadahnya.
+            @elseif($terpilih->status === 'ditolak') Pelatihan ini ditolak oleh Super Admin.
             @endif
-        </form>
-    </div>
-</div>
+        </p>
+    @endif
+</form>
 @endif

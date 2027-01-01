@@ -5,36 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Peserta Pelatihan</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #0f4c81 0%, #1a6bb5 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        body { font-family: 'Barlow', sans-serif; background: #1c4378; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
         .card { background: white; border-radius: 20px; padding: 40px; width: 100%; max-width: 540px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
         .brand { text-align: center; margin-bottom: 30px; }
-        .brand h2 { color: #0f4c81; font-size: 22px; font-weight: 700; }
+        .brand h2 { color: #1c4378; font-size: 22px; font-weight: 700; }
         .brand p { color: #718096; font-size: 13px; margin-top: 4px; }
         .form-group { margin-bottom: 18px; }
         label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
-        .form-control { width: 100%; padding: 10px 14px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 14px; font-family: 'Inter', sans-serif; transition: border-color 0.2s; }
-        .form-control:focus { outline: none; border-color: #0f4c81; box-shadow: 0 0 0 3px rgba(15,76,129,0.1); }
-        .btn-primary { width: 100%; padding: 12px; background: #0f4c81; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
-        .btn-primary:hover { background: #1a6bb5; }
+        .form-control { width: 100%; padding: 10px 14px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 14px; font-family: 'Barlow', sans-serif; transition: border-color 0.2s; }
+        .form-control:focus { outline: none; border-color: #1c4378; box-shadow: 0 0 0 3px rgba(28,67,120,0.1); }
+        .btn-primary { width: 100%; padding: 12px; background: #1c4378; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        .btn-primary:hover { background: #163660; }
         .alert { padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; }
         .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
         .alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
         .alert-info { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
-        .token-box { background: #f0f9ff; border: 2px solid #0f4c81; border-radius: 10px; padding: 16px; margin-bottom: 24px; }
-        .token-box .pelatihan-name { font-size: 16px; font-weight: 700; color: #0f4c81; }
+        .token-box { background: #f0f9ff; border: 2px solid #1c4378; border-radius: 10px; padding: 16px; margin-bottom: 24px; }
+        .token-box .pelatihan-name { font-size: 16px; font-weight: 700; color: #1c4378; }
         .token-box .pelatihan-meta { font-size: 12px; color: #64748b; margin-top: 4px; }
         .divider { text-align: center; color: #9ca3af; font-size: 13px; margin: 20px 0; }
-        a { color: #0f4c81; text-decoration: none; font-weight: 500; }
+        a { color: #1c4378; text-decoration: none; font-weight: 500; }
+        .logo img { max-height: 76px; max-width: 120px; margin: 0 auto 14px; display: block; }
+        .logo i { font-size: 34px; color: #1c4378; margin-bottom: 14px; }
     </style>
+    <link rel="icon" href="{{ route('logo') }}">
 </head>
 <body>
 <div class="card">
     <div class="brand">
-        <h2><i class="fas fa-user-plus" style="margin-right:8px"></i>Daftar Peserta</h2>
+        <div class="logo">@include('layouts._logo')</div>
+        <h2>Daftar Peserta</h2>
         <p>Isi form berikut untuk mendaftarkan diri ke pelatihan</p>
     </div>
 
@@ -67,7 +71,7 @@
 
         {{-- TOKEN --}}
         <div class="form-group">
-            <label><i class="fas fa-key" style="margin-right:6px;color:#0f4c81"></i>Token Pelatihan <span style="color:red">*</span></label>
+            <label><i class="fas fa-key" style="margin-right:6px;color:#1c4378"></i>Token Pelatihan <span style="color:red">*</span></label>
             <input type="text" name="token_pendaftaran" class="form-control"
                 value="{{ old('token_pendaftaran', $token ?? '') }}"
                 placeholder="Masukkan token dari panitia (contoh: AB12CD34)"

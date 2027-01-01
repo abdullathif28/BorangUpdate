@@ -421,6 +421,7 @@
         }
     </style>
     @stack('styles')
+    @include('layouts._tema')
 </head>
 <body>
 
@@ -430,9 +431,9 @@
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
-            <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+            <div class="brand-icon">@include('layouts._logo')</div>
             <div class="brand-text">
-                <h6>BorangDigital</h6>
+                <h6>Borang Digital</h6>
                 <div class="pimpinan">{{ auth()->user()->nama_pimpinan ?? (auth()->user()->isSubRole() ? auth()->user()->getRoleLabel() : 'Admin Panel') }}</div>
             </div>
         </div>
@@ -441,13 +442,26 @@
             // Menu mengikuti hak akses di routes/web.php
             $peran     = auth()->user()->role ?? '';
             $pengelola = in_array($peran, ['admin', 'superadmin']);
+
+            // Judul untuk halaman yang belum punya judul sendiri
+            $judulBawaan = match (true) {
+                request()->routeIs('rekapitulasi.*') => 'Rekapitulasi',
+                request()->routeIs('notulensi.*')    => 'Notulensi',
+                request()->routeIs('pelatihan.*')    => 'Pelatihan',
+                request()->routeIs('peserta.*')      => 'Data Peserta',
+                request()->routeIs('hafalan.*')      => 'Hafalan',
+                request()->routeIs('kultum.*')       => 'Kultum',
+                request()->routeIs('admin.subrole.*') => 'Tim Penilai',
+                request()->routeIs('profile')        => 'Akun Saya',
+                default                              => 'Beranda',
+            };
         @endphp
         <nav class="sidebar-nav">
             @if($pengelola)
             <div class="nav-section-title">Utama</div>
             <div class="nav-item">
                 <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                    <div class="nav-icon"><i class="fas fa-tachometer-alt"></i></div> Dashboard
+                    <div class="nav-icon"><i class="fas fa-tachometer-alt"></i></div> Beranda
                 </a>
             </div>
 
@@ -460,23 +474,23 @@
 
             @endif
 
-            <div class="nav-section-title">Borang</div>
+            <div class="nav-section-title">Penilaian</div>
             @if($pengelola || $peran === 'observer')
             <div class="nav-item">
-                <a href="{{ route('keaktifan.index') }}" class="{{ request()->routeIs('keaktifan.index') ? 'active' : '' }}">
+                <a href="{{ route('keaktifan.index') }}" class="{{ request()->is('keaktifan', 'keaktifan/keaktifan') ? 'active' : '' }}">
                     <div class="nav-icon"><i class="fas fa-clipboard-list"></i></div> Observasi Materi
                 </a>
             </div>
             <div class="nav-item">
                 <a href="{{ route('observasiPendalaman.index') }}" class="{{ str_contains(request()->url(), 'observasiPendalaman') ? 'active' : '' }}">
-                    <div class="nav-icon"><i class="fas fa-search"></i></div> Pendalaman
+                    <div class="nav-icon"><i class="fas fa-search"></i></div> Pendalaman Materi
                 </a>
             </div>
             @endif
             @if($pengelola || $peran === 'iot')
             <div class="nav-item">
                 <a href="{{ route('observasiImamahKajian.index') }}" class="{{ str_contains(request()->url(), 'observasiImamahKajian') ? 'active' : '' }}">
-                    <div class="nav-icon"><i class="fas fa-mosque"></i></div> Imamah
+                    <div class="nav-icon"><i class="fas fa-mosque"></i></div> Imamah dan Kajian
                 </a>
             </div>
             @endif
@@ -501,7 +515,7 @@
                 </a>
             </div>
 
-            <div class="nav-section-title">Manajemen</div>
+            <div class="nav-section-title">Peserta dan hasil</div>
             <div class="nav-item">
                 <a href="{{ route('peserta.index') }}" class="{{ request()->routeIs('peserta.*') ? 'active' : '' }}">
                     <div class="nav-icon"><i class="fas fa-users"></i></div> Data Peserta
@@ -537,7 +551,7 @@
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Keluar Sistem</button>
+                <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Keluar</button>
             </form>
         </div>
     </aside>
@@ -547,8 +561,8 @@
         <div class="topbar-title">
             <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
             <div class="topbar-title-text">
-                <h5>@yield('page-title', 'Dashboard')</h5>
-                <small>@yield('page-subtitle', 'Sistem Informasi Borang')</small>
+                <h5>@if(request()->routeIs('admin.dashboard')) Beranda @else @yield('page-title', $judulBawaan) @endif</h5>
+                <small>@yield('page-subtitle', '')</small>
             </div>
         </div>
         <div class="topbar-badge">

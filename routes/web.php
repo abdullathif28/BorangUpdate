@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\UserProfileController;
@@ -24,6 +25,14 @@ use App\Http\Controllers\SyahadahController;
 use App\Http\Controllers\Superadmin\SuperadminController;
 use App\Http\Controllers\Superadmin\ResetPasswordAdminController;
 use App\Http\Controllers\Admin\AdminController;
+
+// Logo IPM untuk menu, halaman login, dan ikon tab
+Route::get('/gambar/logo-ipm', function (\App\Services\DesainDokumen $desain) {
+    $logo = $desain->logo(40, 40);
+    abort_unless($logo, 404);
+
+    return response()->file($logo['file'], ['Cache-Control' => 'public, max-age=86400']);
+})->name('logo');
 
 // Root redirect
 Route::get('/', function () {
@@ -148,6 +157,9 @@ Route::middleware('auth')->group(function () {
     // Observasi Materi & Pendalaman — Admin + Observer
     Route::middleware('role:admin,superadmin,observer')->group(function () {
         Route::resource('keaktifan/keaktifan', KeaktifanController::class)->only(['index', 'store']);
+        foreach (['materi', 'pendalaman'] as $jenis) {
+            Route::post("/penilaian/$jenis", [PenilaianController::class, 'simpan'])->defaults('jenis', $jenis)->name("penilaian.$jenis");
+        }
         Route::resource('observasiPendalaman', ObservasiPendalamanController::class);
         Route::post('/observasipra/store', [ObservasiPraController::class, 'store'])->name('observasipra.store');
         Route::post('/observasipasca/store', [ObservasiPascaController::class, 'store'])->name('observasipasca.store');
@@ -156,6 +168,9 @@ Route::middleware('auth')->group(function () {
 
     // Imamah + Hafalan — Admin + IOT
     Route::middleware('role:admin,superadmin,iot')->group(function () {
+        foreach (['imamah'] as $jenis) {
+            Route::post("/penilaian/$jenis", [PenilaianController::class, 'simpan'])->defaults('jenis', $jenis)->name("penilaian.$jenis");
+        }
         Route::resource('observasiImamahKajian', ObservasiImamahKajianController::class);
         Route::resource('hafalan', HafalanController::class);
         Route::post('/hafalan/store-bulk', [HafalanController::class, 'storeBulk'])->name('hafalan.store.bulk');
@@ -163,6 +178,9 @@ Route::middleware('auth')->group(function () {
 
     // Games — Admin + MOG
     Route::middleware('role:admin,superadmin,mog')->group(function () {
+        foreach (['games'] as $jenis) {
+            Route::post("/penilaian/$jenis", [PenilaianController::class, 'simpan'])->defaults('jenis', $jenis)->name("penilaian.$jenis");
+        }
         Route::resource('observasigames', ObservasigamesController::class);
     });
 

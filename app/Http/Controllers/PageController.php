@@ -48,9 +48,7 @@ class PageController extends Controller
                 return app(\App\Http\Controllers\HafalanController::class)->index();
 
             default:
-                if (view()->exists("{$page}")) {
-                    return view("{$page}");
-                }
+                // Dulu alamat apa pun bisa membuka file tampilan, termasuk halaman contoh template
                 return abort(404);
         }
     }
