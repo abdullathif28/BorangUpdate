@@ -9,6 +9,7 @@ use App\Models\Pelatihan;
 use App\Models\Peserta;
 use App\Models\AyatPelatihan;
 use App\Models\ObservasiPendalaman;
+use App\Support\KelengkapanNilai;
 use App\Traits\AksesPelatihan;
 use App\Traits\PelatihanContext;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -52,9 +53,10 @@ class RekapitulasiController extends Controller
         $peserta->each(fn($p) => $this->isiNilaiAkhir($p));
 
         $peserta = $peserta->sortByDesc(fn($p) => $p->rata_akhir)->values();
+        $kurang  = KelengkapanNilai::periksa($pelatihan, $peserta);
 
         return view('rekapitulasi.rekapitulasi', compact(
-            'peserta', 'materiList', 'pendalamanList', 'imamahList', 'gamesList', 'pelatihan', 'allPelatihan'
+            'kurang', 'peserta', 'materiList', 'pendalamanList', 'imamahList', 'gamesList', 'pelatihan', 'allPelatihan'
         ));
     }
 
@@ -85,12 +87,13 @@ class RekapitulasiController extends Controller
             }
             $peserta->pelatihan?->tolakJikaTerkunci();
 
-            $baru = [
-                'pretest'  => is_numeric($nilaiPre) ? (float) $nilaiPre : 0,
-                'posttest' => is_numeric($request->posttest[$id] ?? null) ? (float) $request->posttest[$id] : 0,
-            ];
+            // Kosong berarti belum diisi, dan tidak ikut dihitung. Angka 0 berarti memang mendapat 0
+            $baru = ['pretest' => is_numeric($nilaiPre) ? (float) $nilaiPre : null];
+            if (is_array($request->posttest) && array_key_exists($id, $request->posttest)) {
+                $baru['posttest'] = is_numeric($request->posttest[$id]) ? (float) $request->posttest[$id] : null;
+            }
             // Nilai di luar 0-100 hampir pasti salah ketik, dan akan merusak rata-rata raport
-            if (min($baru) < 0 || max($baru) > 100) {
+            if (array_filter($baru, fn ($n) => !is_null($n) && ($n < 0 || $n > 100))) {
                 $salah[] = $peserta->nama;
                 continue;
             }
@@ -130,15 +133,7 @@ class RekapitulasiController extends Controller
 
     public function exportRaport($id)
     {
-        $peserta   = Peserta::with([
-            'pelatihan',
-            'observasiProses',
-            'observasiPendalaman',
-            'observasiImamah',
-            'observasiGames',
-            'hafalanNilai.ayatPelatihan',
-        ])->findOrFail($id);
-
+        $peserta = Peserta::with('pelatihan')->findOrFail($id);
         $this->pastikanAksesPeserta($peserta);
 
         // Selalu pakai pelatihan milik peserta itu sendiri, bukan pelatihan yang sedang dipilih
@@ -150,16 +145,18 @@ class RekapitulasiController extends Controller
             ], 404);
         }
 
-        $materiList   = $pelatihan ? MateriPelatihan::where('pelatihan_id', $pelatihan->id)->get() : collect();
-        // Poin 5: nilaiHafalan diteruskan ke view raport
-        $nilaiHafalan = $peserta->hafalanScore();
+        return self::pdfRaport($pelatihan, $peserta->newCollection([$peserta]))->download("raport_{$peserta->nama}.pdf");
+    }
+
+    /** Raport satu atau banyak peserta dari pelatihan yang sama, dalam satu PDF. */
+    public static function pdfRaport(Pelatihan $pelatihan, $daftar)
+    {
+        $daftar->loadMissing(['observasiProses', 'observasiPendalaman', 'observasiImamah', 'observasiGames', 'hafalanNilai.ayatPelatihan']);
+        $materiList = MateriPelatihan::where('pelatihan_id', $pelatihan->id)->get();
 
         // Tempat DomPDF menyimpan huruf yang sudah diproses
         \Illuminate\Support\Facades\File::ensureDirectoryExists(storage_path('fonts'));
 
-        $pdf = Pdf::loadView('rekapitulasi.raport', compact(
-            'peserta', 'materiList', 'pelatihan', 'nilaiHafalan'
-        ));
-        return $pdf->download("raport_{$peserta->nama}.pdf");
+        return Pdf::loadView('rekapitulasi.raport', compact('daftar', 'materiList', 'pelatihan'));
     }
 }

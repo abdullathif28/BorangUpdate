@@ -2,7 +2,8 @@
     Kotak konfirmasi. Cara pakai:
     1. Form  : <form data-konfirmasi="Hapus Budi?" data-isi="Nilainya ikut terhapus." data-ya="Hapus" data-bahaya>
        Tambahkan data-alasan="Alasan penolakan" untuk meminta catatan (dikirim sebagai "catatan").
-    2. Script: if (await konfirmasi({judul, isi, ya, bahaya})) { ... }
+    2. Link  : <a href="..." data-konfirmasi="..." data-isi="..." data-ya="Tetap unduh">
+    3. Script: if (await konfirmasi({judul, isi, ya, bahaya})) { ... }
 --}}
 <dialog class="tanya" id="tanya" aria-labelledby="tanyaJudul" aria-describedby="tanyaIsi">
     <h2 id="tanyaJudul"></h2>
@@ -33,6 +34,11 @@
         if (!await konfirmasi({ judul: x.konfirmasi, isi: x.isi, ya: x.ya, bahaya: 'bahaya' in x, alasan: x.alasan })) return;
         if (x.alasan) { const c = document.createElement('input'); c.type = 'hidden'; c.name = 'catatan'; c.value = el('tanyaAlasan').lastChild.value; f.append(c); }
         x.sudah = '1'; f.submit();
+    });
+    document.addEventListener('click', async e => {
+        const a = e.target.closest('a[data-konfirmasi]'); if (!a) return;
+        e.preventDefault(); const x = a.dataset;
+        if (await konfirmasi({ judul: x.konfirmasi, isi: x.isi, ya: x.ya, bahaya: 'bahaya' in x })) location.href = a.href;
     });
     document.addEventListener('click', async e => {
         const b = e.target.closest('[data-salin]'); if (!b) return;

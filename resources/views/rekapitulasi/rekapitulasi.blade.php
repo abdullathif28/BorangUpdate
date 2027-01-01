@@ -23,7 +23,7 @@
 @endphp
 <div class="kepala">
     <label class="rk-pilih"><input type="checkbox" id="rkRinci"> Tampilkan nilai tiap sesi</label>
-    <a class="tmb besar" href="{{ route('ranking.export') }}">Unduh peringkat (PDF)</a>
+    <a class="tmb besar" href="{{ route('ranking.export') }}" @if($kurang['peserta']) data-konfirmasi="Nilai {{ count($kurang['peserta']) }} dari {{ $peserta->count() }} peserta belum lengkap" data-isi="Rata-rata mereka baru dihitung dari nilai yang sudah ada, jadi peringkatnya masih bisa berubah." data-ya="Tetap unduh" @endif>Unduh peringkat (PDF)</a>
 </div>
 <form action="{{ route('rekapitulasi.store') }}" method="POST" id="rk" novalidate>
     @csrf
@@ -41,12 +41,13 @@
             </thead>
             <tbody>
             @foreach($peserta as $p)
+                @php $k = implode(', ', $kurang['peserta'][$p->id] ?? []); @endphp
                 <tr>
                     <td class="nm">{{ $loop->iteration }}. {{ $p->nama }}<span class="sub">{{ $p->asal_pimpinan }}</span></td>
                     @foreach(['pretest', 'posttest'] as $tes)
-                    <td><input type="number" inputmode="numeric" min="0" max="100" name="{{ $tes }}[{{ $p->id }}]" value="{{ $p->$tes ?? 0 }}" aria-label="{{ ucfirst($tes) }} {{ $p->nama }}" @class(['rk-isi', 'salah' => $p->$tes > 100]) @disabled($kunci)></td>
+                    <td><input type="number" inputmode="numeric" min="0" max="100" name="{{ $tes }}[{{ $p->id }}]" value="{{ $p->$tes }}" placeholder="-" aria-label="{{ ucfirst($tes) }} {{ $p->nama }}" @class(['rk-isi', 'salah' => $p->$tes > 100]) @disabled($kunci)></td>
                     @endforeach
-                    <td class="ang">{{ round($p->hafalan_score, 1) }}</td>
+                    <td class="ang">{{ $p->hafalanNilai->isEmpty() ? '-' : round($p->hafalan_score, 1) }}</td>
                     @foreach($kelompok as [$judul, $sesi, $nama, $relasi, $fk])
                         @php
                             $isi = $p->$relasi->keyBy($fk);
@@ -56,8 +57,8 @@
                         @foreach($n as $v)<td class="ang rk-sesi">{{ $v ?? '-' }}</td>@endforeach
                     @endforeach
                     <td class="ang"><strong>{{ $p->rata_akhir }}</strong></td>
-                    <td>{{ $p->predikat_akhir }}<span class="sub">{{ in_array($p->predikat_akhir, ['A', 'B', 'C']) ? 'Lulus' : 'Telah mengikuti' }}</span></td>
-                    <td><a class="tmb" href="{{ route('raport.export', $p->id) }}">Raport</a></td>
+                    <td>{{ $p->predikat_akhir }}<span class="sub">{{ in_array($p->predikat_akhir, ['A', 'B', 'C']) ? 'Lulus' : 'Telah mengikuti' }}</span>@if($k)<span class="sub rk-kurang" title="Belum: {{ $k }}">Belum lengkap</span>@endif</td>
+                    <td><a class="tmb" href="{{ route('raport.export', $p->id) }}" @if($k) data-konfirmasi="Nilai {{ $p->nama }} belum lengkap" data-isi="Belum ada: {{ $k }}. Raport tetap bisa diunduh, tetapi rata-rata dan predikatnya bisa berubah setelah nilainya dilengkapi." data-ya="Tetap unduh" @endif>Raport</a></td>
                 </tr>
             @endforeach
             </tbody>
@@ -66,12 +67,13 @@
     @if($peserta->contains(fn($p) => max($p->pretest, $p->posttest) > 100))
     <p class="alert alert-warning">Nilai yang ditandai merah lebih dari 100, jadi rata-rata dan predikat peserta itu terlalu tinggi. Betulkan dulu sebelum raport dan syahadahnya dibagikan.</p>
     @endif
-    <p class="sub">Peserta diurutkan dari rata-rata tertinggi. Kolom Materi, Pendalaman, Imamah, dan Games adalah rata-rata sesi yang sudah dinilai. Hitungannya sama dengan raport dan syahadah.</p>
+    <p class="sub">Peserta diurutkan dari rata-rata tertinggi. Kolom Materi, Pendalaman, Imamah, dan Games adalah rata-rata sesi yang sudah dinilai. Tanda "-" berarti belum diisi dan tidak ikut dihitung, sedangkan 0 ikut dihitung. Hitungannya sama dengan raport dan syahadah.</p>
     <div class="bar-simpan" id="rkBar" hidden><span id="rkTeks" role="status"></span><button type="submit" class="tmb utama besar">Simpan</button></div>
 </form>
 @push('styles')
 <style>
 .rk{white-space:nowrap}.rk .nm{position:sticky;left:0;z-index:2;background:#fff;min-width:200px;max-width:240px;white-space:normal;box-shadow:1px 0 0 var(--border-light)}.rk th.nm{background:#f1f4f8;z-index:3}
+.sub.rk-kurang{color:#8a4b00}
 .rk-sesi{display:none}.rk.rinci-on .rk-sesi{display:table-cell}.rk th.rk-sesi{white-space:normal;min-width:130px;vertical-align:bottom}.rk.rinci-on .rk-rata{background:#f1f4f8;font-weight:600}
 .tbl.rk td,.tbl.rk th{padding-left:9px;padding-right:9px}.rk-isi{width:66px;min-height:42px;padding:0 8px;border:1px solid #9aa4b1;border-radius:7px;font-size:16px;text-align:right;background:#fff;color:inherit}.rk-isi:disabled{border-color:transparent;background:none}.rk-isi.salah{border:2px solid #c81e28;color:#b3161f}.rk-isi.ubah{background:var(--primary-light);border-color:var(--primary)}
 .rk-pilih{display:flex;align-items:center;gap:10px;min-height:44px}.rk-pilih input{width:22px;height:22px;accent-color:var(--primary)}

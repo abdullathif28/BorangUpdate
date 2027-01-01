@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Peserta extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes; // yang dihapus masuk Sampah bersama nilainya
 
     protected $table = 'peserta';
 
@@ -50,6 +51,29 @@ class Peserta extends Model
     public function pelatihan()
     {
         return $this->belongsTo(Pelatihan::class);
+    }
+
+    // ===== PENDAFTARAN GANDA =====
+    /** Huruf besar/kecil, spasi, dan tanda baca tidak membedakan nama. */
+    public static function namaBaku(?string $nama): string
+    {
+        return trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', mb_strtolower((string) $nama)));
+    }
+
+    /** 0812..., 62812..., +62 812-..., dan 812... dianggap nomor yang sama. */
+    public static function nomorBaku(?string $nomor): string
+    {
+        return preg_replace('/^(?:62|0)+/', '', preg_replace('/\D+/', '', (string) $nomor));
+    }
+
+    /** Peserta di pelatihan yang sama dengan nama dan nomor HP yang sama. */
+    public static function kembaran(int $pelatihanId, ?string $nama, ?string $nomor): ?self
+    {
+        $nama  = self::namaBaku($nama);
+        $nomor = self::nomorBaku($nomor);
+
+        return self::where('pelatihan_id', $pelatihanId)->get(['id', 'nama', 'nomor_hp'])
+            ->first(fn ($p) => self::namaBaku($p->nama) === $nama && self::nomorBaku($p->nomor_hp) === $nomor);
     }
 
     // ===== NILAI HELPERS =====

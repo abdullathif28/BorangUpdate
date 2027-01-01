@@ -127,6 +127,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/pelatihan/{id}', [PelatihanController::class, 'show'])->name('pelatihan.show');
         Route::delete('/pelatihan/{id}', [PelatihanController::class, 'destroy'])->name('pelatihan.destroy');
 
+        // Sampah peserta: harus sebelum resource, supaya "sampah" tidak dibaca sebagai id
+        Route::get('/peserta/sampah', [PesertaController::class, 'sampah'])->name('peserta.sampah');
+        Route::patch('/peserta/{id}/pulihkan', [PesertaController::class, 'pulihkan'])->name('peserta.pulihkan');
+        Route::delete('/peserta/{id}/selamanya', [PesertaController::class, 'hapusSelamanya'])->name('peserta.selamanya');
+
         // Peserta (CRUD lengkap)
         Route::resource('peserta', PesertaController::class);
 
@@ -142,6 +147,7 @@ Route::middleware('auth')->group(function () {
         // Syahadah
         Route::get('/syahadah/{peserta_id}/export', [SyahadahController::class, 'export'])->name('syahadah.export');
         Route::get('/syahadah/{peserta_id}/preview', [SyahadahController::class, 'preview'])->name('syahadah.preview');
+        Route::post('/cetak/{pelatihanId}', [SyahadahController::class, 'banyak'])->whereNumber('pelatihanId')->name('cetak.banyak');
 
     });
 
