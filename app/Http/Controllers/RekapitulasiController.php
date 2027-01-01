@@ -50,7 +50,7 @@ class RekapitulasiController extends Controller
         $pendalamanList = ObservasiPendalaman::whereIn('peserta_id', $peserta->pluck('id'))->get()
             ->keyBy(fn($item) => $item->materi_id . '_' . $item->peserta_id);
 
-        $peserta->each(fn($p) => $this->isiNilaiAkhir($p));
+        $peserta->each(fn($p) => self::isiNilaiAkhir($p));
 
         $peserta = $peserta->sortByDesc(fn($p) => $p->rata_akhir)->values();
         $kurang  = KelengkapanNilai::periksa($pelatihan, $peserta);
@@ -64,7 +64,7 @@ class RekapitulasiController extends Controller
      * Nilai akhir di rekapitulasi dan peringkat memakai hitungan yang sama
      * dengan raport dan syahadah, jadi angkanya selalu cocok.
      */
-    private function isiNilaiAkhir(Peserta $p): void
+    private static function isiNilaiAkhir(Peserta $p): void
     {
         $p->hafalan_score  = $p->hafalanScore();
         $p->nilai_akhir    = $p->totalRaportScore();
@@ -115,6 +115,11 @@ class RekapitulasiController extends Controller
             return redirect()->back()->with('error', 'Tidak ada pelatihan aktif.');
         }
 
+        return self::pdfPeringkat($pelatihan)->download('ranking_peserta_' . time() . '.pdf');
+    }
+
+    public static function pdfPeringkat(Pelatihan $pelatihan)
+    {
         $peserta = Peserta::with([
             'observasiProses',
             'observasiPendalaman',
@@ -123,18 +128,17 @@ class RekapitulasiController extends Controller
             'hafalanNilai',
         ])->where('pelatihan_id', $pelatihan->id)->get();
 
-        $peserta->each(fn($p) => $this->isiNilaiAkhir($p));
+        $peserta->each(fn($p) => self::isiNilaiAkhir($p));
 
         $peserta = $peserta->sortByDesc(fn($p) => $p->rata_akhir)->values();
 
-        $pdf = Pdf::loadView('rekapitulasi.rangking_pdf', compact('peserta', 'pelatihan'));
-        return $pdf->download('ranking_peserta_' . time() . '.pdf');
+        return Pdf::loadView('rekapitulasi.rangking_pdf', compact('peserta', 'pelatihan'));
     }
 
     public function exportRaport($id)
     {
         $peserta = Peserta::with('pelatihan')->findOrFail($id);
-        $this->pastikanAksesPeserta($peserta);
+        $this->pastikanBolehLihat($peserta->pelatihan);
 
         // Selalu pakai pelatihan milik peserta itu sendiri, bukan pelatihan yang sedang dipilih
         $pelatihan = $peserta->pelatihan;

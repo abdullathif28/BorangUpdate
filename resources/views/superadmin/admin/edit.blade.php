@@ -26,10 +26,7 @@
                 <label class="form-label">Email <span style="color:red">*</span></label>
                 <input type="email" name="email" class="form-control" value="{{ old('email', $admin->email) }}" required>
             </div>
-            <div class="form-group">
-                <label class="form-label">Tingkat Pimpinan</label>
-                <input type="text" name="tingkat_pimpinan" class="form-control" value="{{ old('tingkat_pimpinan', $admin->tingkat_pimpinan) }}" placeholder="Wilayah / Daerah">
-            </div>
+            @include('components.pilih-wilayah', ['akun' => $admin])
             <div class="form-group">
                 <label class="form-label">Nama Ketua Umum</label>
                 <input type="text" name="nama_ketum" class="form-control" value="{{ old('nama_ketum', $admin->nama_ketum) }}">

@@ -8,6 +8,7 @@ use App\Models\games;
 use App\Models\Imamah_kajian;
 use App\Models\Pelatihan;
 use App\Models\MateriPelatihan;
+use App\Support\JenisPelatihan;
 use App\Traits\PelatihanContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,18 +16,6 @@ use Illuminate\Support\Facades\Auth;
 class PelatihanController extends Controller
 {
     use PelatihanContext;
-
-    /**
-     * Daftar jenis pelatihan baku.
-     * Poin 3: nama pelatihan dipilih dari dropdown, bukan input bebas.
-     */
-    public static array $jenisPelatihan = [
-        'PKDTM 1'        => 'Pelatihan Kader Dasar Taruna Melati 1 (PKDTM 1)',
-        'PKMTM 2'        => 'Pelatihan Kader Muda Taruna Melati 2 (PKMTM 2)',
-        'PKMTM 3'        => 'Pelatihan Kader Madya Taruna Melati 3 (PKMTM 3)',
-        'PKPTMU'         => 'Pelatihan Kader Paripurna Taruna Melati Utama (PKPTMU)',
-        'Pelatihan Lainnya' => 'Pelatihan Lainnya',
-    ];
 
     public function index()
     {
@@ -42,7 +31,7 @@ class PelatihanController extends Controller
 
     public function create()
     {
-        $jenisPelatihan = self::$jenisPelatihan;
+        $jenisPelatihan = JenisPelatihan::pilihan();
         return view('pelatihan.create', compact('jenisPelatihan'));
     }
 
@@ -74,9 +63,15 @@ class PelatihanController extends Controller
             'nama_asisten_mot'      => 'required|string|max:255',
             'hp_asisten_mot'        => 'required|string|max:15',
             // Poin 3: nama_pelatihan_pilihan dari dropdown
-            'nama_pelatihan_pilihan'=> 'required|string',
+            'nama_pelatihan_pilihan'=> ['required', 'string', \Illuminate\Validation\Rule::in(array_keys(JenisPelatihan::pilihan()))],
             // Jika pilih "Pelatihan Lainnya", wajib isi nama_pelatihan_custom
-            'nama_pelatihan_custom' => 'required_if:nama_pelatihan_pilihan,Pelatihan Lainnya|nullable|string|max:255',
+            'nama_pelatihan_custom' => ['required_if:nama_pelatihan_pilihan,' . JenisPelatihan::LAINNYA, 'nullable', 'string', 'max:255', function ($kolom, $nilai, $gagal) use ($request) {
+                // Jenis yang sudah ada di daftar tidak boleh didaftarkan sebagai "Lainnya"
+                $jenis = JenisPelatihan::tebak($nilai);
+                if ($request->nama_pelatihan_pilihan === JenisPelatihan::LAINNYA && $jenis !== 'lainnya') {
+                    $gagal('Pilih "' . JenisPelatihan::singkat($jenis) . '" dari daftar jenis pelatihan, jangan diketik sendiri.');
+                }
+            }],
             'penyelenggara'         => 'required|string|max:255',
             'nama_ketum'            => 'required|string|max:255',
             'nba_ketum'             => 'required|string|max:255',
@@ -117,6 +112,7 @@ class PelatihanController extends Controller
             'nama_asisten_mot'   => $validatedData['nama_asisten_mot'],
             'hp_asisten_mot'     => $validatedData['hp_asisten_mot'],
             'nama_pelatihan'     => $namaPelatihan,
+            'jenis'              => JenisPelatihan::kode($request->nama_pelatihan_pilihan),
             'penyelenggara'      => $validatedData['penyelenggara'],
             'nama_ketum'         => $validatedData['nama_ketum'],
             'nba_ketum'          => $validatedData['nba_ketum'],

@@ -15,7 +15,7 @@ class Pelatihan extends Model
     protected $fillable = [
         'admin_id', 'status', 'catatan_superadmin', 'token_pendaftaran',
         'nama_lfp', 'email_lfp', 'nama_mot', 'nba_mot', 'nama_asisten_mot', 'hp_asisten_mot',
-        'nama_pelatihan', 'penyelenggara', 'nama_ketum', 'nba_ketum',
+        'nama_pelatihan', 'jenis', 'penyelenggara', 'nama_ketum', 'nba_ketum',
         // Poin 3: tanggal_pelatihan diganti tanggal_mulai + tanggal_selesai
         'tanggal_mulai', 'tanggal_selesai',
         'tempat_pelatihan',

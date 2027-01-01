@@ -17,7 +17,7 @@ class User extends Authenticatable
         'username', 'firstname', 'lastname', 'name', 'email', 'password',
         'address', 'city', 'country', 'postal', 'about',
         'role', 'nama_pimpinan', 'tingkat_pimpinan', 'nama_ketum',
-        'nomor_hp', 'jumlah_cabang', 'status', 'catatan_penolakan',
+        'kode_provinsi', 'kode_daerah', 'nomor_hp', 'jumlah_cabang', 'status', 'catatan_penolakan',
         'admin_id', 'token_login', 'pelatihan_id',
     ];
 
@@ -80,6 +80,19 @@ class User extends Authenticatable
 
     public function isSuperadmin(): bool { return $this->role === 'superadmin'; }
     public function isAdmin(): bool      { return $this->role === 'admin'; }
+    /** Admin Wilayah yang sudah dihubungkan ke provinsinya, jadi bisa memantau daerah. */
+    public function isWilayah(): bool
+    {
+        return $this->isAdmin() && $this->tingkat_pimpinan === 'Wilayah' && $this->kode_provinsi !== null;
+    }
+
+    /** Akun Daerah di provinsi yang sama. Akun yang belum atau tidak disetujui tidak ikut. */
+    public function daerahBinaan()
+    {
+        return self::where('role', 'admin')->where('tingkat_pimpinan', 'Daerah')->where('status', 'approved')
+            ->whereNotNull('kode_provinsi')->where('kode_provinsi', $this->kode_provinsi);
+    }
+
     public function isIOT(): bool        { return $this->role === 'iot'; }
     public function isMOG(): bool        { return $this->role === 'mog'; }
     public function isObserver(): bool   { return $this->role === 'observer'; }

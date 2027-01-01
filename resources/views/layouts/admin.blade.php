@@ -450,6 +450,7 @@
                 request()->routeIs('peserta.*')      => 'Data Peserta',
                 request()->routeIs('hafalan.*')      => 'Hafalan',
                 request()->routeIs('admin.subrole.*') => 'Tim Penilai',
+                request()->routeIs('pantau.*')       => 'Pantau Daerah',
                 request()->routeIs('profile')        => 'Akun Saya',
                 default                              => 'Beranda',
             };
@@ -470,6 +471,14 @@
                 </a>
             </div>
 
+            @endif
+            @if(auth()->user()->isWilayah())
+            <div class="nav-section-title">Wilayah</div>
+            <div class="nav-item">
+                <a href="{{ route('pantau.index') }}" class="{{ request()->routeIs('pantau.*') ? 'active' : '' }}">
+                    <div class="nav-icon"><i class="fas fa-map-marked-alt"></i></div> Pantau Daerah
+                </a>
+            </div>
             @endif
 
             <div class="nav-section-title">Penilaian</div>

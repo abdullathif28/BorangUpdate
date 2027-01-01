@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Support\Wilayah;
 
 class RegisterController extends Controller
 {
@@ -15,9 +16,7 @@ class RegisterController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'nama_pimpinan'    => 'required|string|max:255',
-            'tingkat_pimpinan' => 'required|in:Wilayah,Daerah',
+        $request->validate(Wilayah::aturan($request) + [
             'nama_ketum'       => 'required|string|max:255',
             'email'            => ['required', 'email', 'max:255', 'unique:users', function ($attribute, $value, $fail) {
                 // Tolak domain email yang tidak ada, misalnya admin@asalasalan.xyz
@@ -30,17 +29,23 @@ class RegisterController extends Controller
             'nomor_hp'         => 'required|string|max:20',
             'jumlah_cabang'    => 'required|integer|min:1',
             'password'         => 'required|min:8|confirmed',
-        ]);
+        ], Wilayah::PESAN);
+
+        // Namanya dibuat dari pilihan, jadi penulisannya selalu sama
+        $daerah = $request->tingkat_pimpinan === 'Daerah' ? $request->kode_daerah : null;
+        $nama   = Wilayah::namaPimpinan($request->tingkat_pimpinan, $request->kode_provinsi, $daerah);
 
         User::create([
-            'name'             => $request->nama_pimpinan,
-            'username'         => User::usernameUnik($request->nama_pimpinan),
+            'name'             => $nama,
+            'username'         => User::usernameUnik($nama),
             'email'            => $request->email,
             'password'         => $request->password,
             'role'             => 'admin',
             'status'           => 'pending',
-            'nama_pimpinan'    => $request->nama_pimpinan,
+            'nama_pimpinan'    => $nama,
             'tingkat_pimpinan' => $request->tingkat_pimpinan,
+            'kode_provinsi'    => $request->kode_provinsi,
+            'kode_daerah'      => $daerah,
             'nama_ketum'       => $request->nama_ketum,
             'nomor_hp'         => $request->nomor_hp,
             'jumlah_cabang'    => $request->jumlah_cabang,

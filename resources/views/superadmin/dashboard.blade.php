@@ -14,7 +14,7 @@
         @foreach($recentAdmins as $admin)
             <tr>
                 <td>{{ $admin->nama_pimpinan }}<span class="sub">{{ $admin->email }}</span></td>
-                <td data-l="Jenis">Admin {{ $admin->tingkat_pimpinan }}</td>
+                <td data-l="Jenis">Admin {{ $admin->tingkat_pimpinan }}<span class="sub">{{ App\Support\Wilayah::namaProvinsi($admin->kode_provinsi) ?? 'Provinsi belum dipilih' }}</span></td>
                 <td data-l="Didaftarkan">{{ $admin->created_at?->format('d/m/Y') }}</td>
                 <td class="aksi-sel"><div class="aksi"><form method="POST" action="{{ route('superadmin.admin.approve', $admin->id) }}" data-konfirmasi="Setujui {{ $admin->nama_pimpinan }}?" data-isi="Akun ini langsung bisa login dan mendaftarkan pelatihan." data-ya="Setujui">@csrf @method('PATCH')<button class="tmb utama">Setujui</button></form><form method="POST" action="{{ route('superadmin.admin.reject', $admin->id) }}" data-konfirmasi="Tolak pendaftaran {{ $admin->nama_pimpinan }}?" data-alasan="Alasan penolakan (boleh dikosongkan)" data-ya="Tolak" data-bahaya>@csrf @method('PATCH')<button class="tmb hapus">Tolak</button></form></div></td>
             </tr>
@@ -65,8 +65,8 @@
         <div class="papan isi">
             @php $terbanyak = max(1, max($breakdown)); @endphp
             <div class="maju" style="grid-template-columns:1fr;margin-top:0">
-                @foreach(['pkdtm1' => 'PKDTM 1, Kader Dasar', 'pkmtm2' => 'PKMTM 2, Kader Muda', 'pkmtm3' => 'PKMTM 3, Kader Madya', 'pkptmu' => 'PKPTMU, Kader Paripurna', 'lainnya' => 'Lainnya'] as $k => $n)
-                <div style="padding:5px 0">{{ $n }}<span>{{ $breakdown[$k] }}</span><i style="--p:{{ round($breakdown[$k] / $terbanyak * 100) }}%"></i></div>
+                @foreach($breakdown as $k => $jml)
+                <div style="padding:5px 0">{{ App\Support\JenisPelatihan::singkat($k) }}<span>{{ $jml }}</span><i style="--p:{{ round($jml / $terbanyak * 100) }}%"></i></div>
                 @endforeach
             </div>
         </div>

@@ -6,50 +6,22 @@ use App\Http\Controllers\Controller;
 use App\Models\Pelatihan;
 use App\Models\Peserta;
 use App\Models\User;
+use App\Support\JenisPelatihan;
+use App\Support\Wilayah;
 use Illuminate\Http\Request;
 
 class SuperadminController extends Controller
 {
     // ===== HELPER: Kategorisasi Jenis Pelatihan =====
-    /**
-     * Mengembalikan jenis pelatihan berdasarkan nama.
-     * Dipakai bersama di dashboard admin dan superadmin.
-     */
-    public static function getJenisPelatihan(string $nama): string
-    {
-        $nama = strtolower($nama);
-        if (str_contains($nama, 'pkdtm') || str_contains($nama, 'taruna melati 1') || str_contains($nama, 'kader dasar')) {
-            return 'pkdtm1';
-        }
-        if (str_contains($nama, 'pkmtm 2') || str_contains($nama, 'taruna melati 2') || str_contains($nama, 'kader muda')) {
-            return 'pkmtm2';
-        }
-        if (str_contains($nama, 'pkmtm 3') || str_contains($nama, 'taruna melati 3') || str_contains($nama, 'kader madya')) {
-            return 'pkmtm3';
-        }
-        if (str_contains($nama, 'pkptmu') || str_contains($nama, 'taruna melati utama') || str_contains($nama, 'kader paripurna')) {
-            return 'pkptmu';
-        }
-        return 'lainnya';
-    }
-
-    /**
-     * Hitung breakdown jumlah pelatihan per jenis dari koleksi.
-     */
+    /** Jumlah pelatihan tiap jenis: [kode jenis => jumlah]. */
     public static function hitungBreakdown($koleksiPelatihan): array
     {
-        $breakdown = [
-            'pkdtm1' => 0,
-            'pkmtm2' => 0,
-            'pkmtm3' => 0,
-            'pkptmu' => 0,
-            'lainnya' => 0,
-        ];
+        $jumlah = array_fill_keys(array_keys(JenisPelatihan::DAFTAR), 0);
         foreach ($koleksiPelatihan as $p) {
-            $jenis = self::getJenisPelatihan($p->nama_pelatihan);
-            $breakdown[$jenis]++;
+            $jumlah[isset($jumlah[$p->jenis]) ? $p->jenis : 'lainnya']++;
         }
-        return $breakdown;
+
+        return $jumlah;
     }
 
     // ===== DASHBOARD =====
@@ -83,8 +55,9 @@ class SuperadminController extends Controller
     // ===== KELOLA ADMIN =====
     public function adminIndex()
     {
-        $admins = User::where('role', 'admin')->with('pelatihan')->latest()->paginate(15);
-        return view('superadmin.admin.index', compact('admins'));
+        $admins   = User::where('role', 'admin')->with('pelatihan')->latest()->paginate(15);
+        $terlepas = User::where('role', 'admin')->where('status', '<>', 'rejected')->whereNull('kode_provinsi')->pluck('nama_pimpinan');
+        return view('superadmin.admin.index', compact('admins', 'terlepas'));
     }
 
     public function adminEdit($id)
@@ -96,19 +69,21 @@ class SuperadminController extends Controller
     public function adminUpdate(Request $request, $id)
     {
         $admin = User::where('role', 'admin')->findOrFail($id);
-        $request->validate([
+        $request->validate(Wilayah::aturan($request, false, (int) $id) + [
             'nama_pimpinan'    => 'required|string|max:255',
-            'tingkat_pimpinan' => 'nullable|string|max:100',
             'nama_ketum'       => 'nullable|string|max:255',
             'nomor_hp'         => 'nullable|string|max:20',
             'jumlah_cabang'    => 'nullable|integer',
             'email'            => 'required|email|unique:users,email,' . $id,
-        ]);
+        ], Wilayah::PESAN);
 
         $admin->update($request->only([
             'nama_pimpinan', 'tingkat_pimpinan', 'nama_ketum',
             'nomor_hp', 'jumlah_cabang', 'email',
-        ]));
+        ]) + [
+            'kode_provinsi' => $request->kode_provinsi,
+            'kode_daerah'   => $request->tingkat_pimpinan === 'Daerah' ? $request->kode_daerah : null,
+        ]);
 
         return redirect()->route('superadmin.admin.index')->with('success', 'Data admin berhasil diperbarui.');
     }
@@ -116,6 +91,10 @@ class SuperadminController extends Controller
     public function adminApprove($id)
     {
         $admin = User::findOrFail($id);
+        $milik = Wilayah::pemilik((string) $admin->tingkat_pimpinan, $admin->kode_provinsi, $admin->kode_daerah, $admin->id);
+        if ($milik && $milik->status === 'approved') {
+            return redirect()->back()->with('error', "{$milik->nama_pimpinan} sudah punya akun aktif ({$milik->email}), jadi akun ini tidak bisa diaktifkan.");
+        }
         $admin->update(['status' => 'approved']);
         return redirect()->back()->with('success', "Admin {$admin->nama_pimpinan} berhasil disetujui.");
     }
@@ -178,6 +157,7 @@ class SuperadminController extends Controller
         $pelatihan = Pelatihan::findOrFail($id);
         $request->validate([
             'nama_pelatihan'  => 'required|string|max:255',
+            'jenis'           => 'required|in:' . implode(',', array_keys(JenisPelatihan::DAFTAR)),
             'penyelenggara'   => 'required|string|max:255',
             'nama_mot'        => 'nullable|string|max:255',
             // Poin 3: tanggal_pelatihan diganti tanggal_mulai + tanggal_selesai
@@ -188,7 +168,7 @@ class SuperadminController extends Controller
         ]);
 
         $pelatihan->update($request->only([
-            'nama_pelatihan', 'penyelenggara', 'nama_mot', 'nba_mot',
+            'nama_pelatihan', 'jenis', 'penyelenggara', 'nama_mot', 'nba_mot',
             'nama_asisten_mot', 'hp_asisten_mot',
             'tanggal_mulai', 'tanggal_selesai',
             'tempat_pelatihan', 'nama_ketum', 'nba_ketum',
@@ -249,24 +229,27 @@ class SuperadminController extends Controller
      */
     public function userStore(Request $request)
     {
-        $request->validate([
-            'nama_pimpinan'    => 'required|string|max:255',
-            'tingkat_pimpinan' => 'required|in:Wilayah,Daerah',
+        $request->validate(Wilayah::aturan($request) + [
             'nama_ketum'       => 'nullable|string|max:255',
             'nomor_hp'         => 'nullable|string|max:20',
             'email'            => 'required|email|max:255|unique:users',
             'password'         => 'required|string|min:8|max:72|confirmed',
-        ]);
+        ], Wilayah::PESAN);
+
+        $daerah = $request->tingkat_pimpinan === 'Daerah' ? $request->kode_daerah : null;
+        $nama   = Wilayah::namaPimpinan($request->tingkat_pimpinan, $request->kode_provinsi, $daerah);
 
         User::create([
-            'name'             => $request->nama_pimpinan,
-            'username'         => User::usernameUnik($request->nama_pimpinan),
+            'name'             => $nama,
+            'username'         => User::usernameUnik($nama),
             'email'            => $request->email,
             'password'         => $request->password,
             'role'             => 'admin',
             'status'           => 'approved',
-            'nama_pimpinan'    => $request->nama_pimpinan,
+            'nama_pimpinan'    => $nama,
             'tingkat_pimpinan' => $request->tingkat_pimpinan,
+            'kode_provinsi'    => $request->kode_provinsi,
+            'kode_daerah'      => $daerah,
             'nama_ketum'       => $request->nama_ketum,
             'nomor_hp'         => $request->nomor_hp,
         ]);

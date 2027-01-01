@@ -14,6 +14,7 @@
 </section>
 @endif
 <div class="kepala"><p>{{ $admins->total() }} admin terdaftar.</p><a class="tmb utama besar" href="{{ route('superadmin.user.create') }}">Tambah admin</a></div>
+@if($terlepas->isNotEmpty())<p class="alert alert-warning">Belum dihubungkan ke provinsi: {{ $terlepas->implode(', ') }}. Tekan Ubah di akunnya untuk memilih provinsi. Selama belum dihubungkan, pelatihannya tidak terlihat oleh Wilayah.</p>@endif
 <div class="papan">
 @if($admins->isEmpty())<p class="kosong">Belum ada admin.</p>@else
 <table class="tbl kartu">
@@ -21,7 +22,7 @@
     <tbody>
     @foreach($admins as $admin)
         <tr>
-            <td>{{ $admin->nama_pimpinan }}<span class="sub">{{ $admin->tingkat_pimpinan }}@if($admin->nama_ketum), Ketua Umum {{ $admin->nama_ketum }}@endif</span></td>
+            <td>{{ $admin->nama_pimpinan }}<span class="sub">{{ $admin->tingkat_pimpinan }}, {{ App\Support\Wilayah::namaDaerah($admin->kode_daerah) ?? App\Support\Wilayah::namaProvinsi($admin->kode_provinsi) ?? 'belum dihubungkan' }}{{ $admin->kode_daerah ? ', ' . App\Support\Wilayah::namaProvinsi($admin->kode_provinsi) : '' }}@if($admin->nama_ketum), Ketua Umum {{ $admin->nama_ketum }}@endif</span></td>
             <td data-l="Kontak"><div>{{ $admin->email }}<span class="sub">{{ $admin->email_verified_at ? 'Email terverifikasi' : 'Email belum terverifikasi' }}@if($admin->nomor_hp), {{ $admin->nomor_hp }}@endif</span></div></td>
             <td data-l="Pelatihan" class="ang">{{ $admin->pelatihan->count() }}</td>
             <td data-l="Status">@if($admin->status === 'pending')<span class="badge badge-pending">Menunggu</span>@elseif($admin->status === 'approved')<span class="badge badge-approved">Aktif</span>@else<span class="badge badge-rejected">Nonaktif</span>@endif</td>

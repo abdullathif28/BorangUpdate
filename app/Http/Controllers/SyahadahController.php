@@ -24,7 +24,7 @@ class SyahadahController extends Controller
     {
         $peserta = Peserta::with(array_merge(['pelatihan'], KelengkapanNilai::MUAT))->findOrFail($pesertaId);
 
-        $this->pastikanAksesPeserta($peserta);
+        $this->pastikanBolehLihat($peserta->pelatihan);
 
         return $this->dataPeserta($peserta);
     }
@@ -104,7 +104,7 @@ class SyahadahController extends Controller
             'tanda' => 'nullable|alpha_num|max:40',
         ]);
         $pelatihan = Pelatihan::findOrFail($pelatihanId);
-        $this->pastikanAksesPelatihan($pelatihan);
+        $this->pastikanBolehLihat($pelatihan);
 
         $peserta = Peserta::with(KelengkapanNilai::MUAT)
             ->where('pelatihan_id', $pelatihan->id)

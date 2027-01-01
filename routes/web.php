@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PantauController;
 use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\LoginController;
@@ -112,6 +113,12 @@ Route::middleware('auth')->group(function () {
     // ============================================================
     Route::middleware('role:admin,superadmin')->group(function () {
         Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+
+        // Pantauan Admin Wilayah: hanya melihat dan mengunduh
+        Route::get('/pantau', [PantauController::class, 'index'])->name('pantau.index');
+        Route::get('/pantau/daerah/{id}', [PantauController::class, 'daerah'])->whereNumber('id')->name('pantau.daerah');
+        Route::get('/pantau/pelatihan/{id}', [PantauController::class, 'pelatihan'])->whereNumber('id')->name('pantau.pelatihan');
+        Route::get('/pantau/pelatihan/{id}/peringkat', [PantauController::class, 'peringkat'])->whereNumber('id')->name('pantau.peringkat');
 
         // Sub-role management
         Route::get('/admin/tim', [AdminController::class, 'subRoleIndex'])->name('admin.subrole.index');

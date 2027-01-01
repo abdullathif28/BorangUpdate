@@ -17,19 +17,7 @@
 
         <form method="POST" action="{{ route('superadmin.user.store') }}">
             @csrf
-            <div class="form-group">
-                <label class="form-label" for="nama_pimpinan">Nama Pimpinan <span style="color:red">*</span></label>
-                <input type="text" id="nama_pimpinan" name="nama_pimpinan" class="form-control" value="{{ old('nama_pimpinan') }}" required>
-            </div>
-            <div class="form-group">
-                <label class="form-label" for="tingkat_pimpinan">Tingkat Pimpinan <span style="color:red">*</span></label>
-                <select id="tingkat_pimpinan" name="tingkat_pimpinan" class="form-control form-select" required>
-                    <option value="">-- Pilih Tingkat --</option>
-                    @foreach(['Wilayah', 'Daerah'] as $t)
-                    <option value="{{ $t }}" {{ old('tingkat_pimpinan') === $t ? 'selected' : '' }}>{{ $t }}</option>
-                    @endforeach
-                </select>
-            </div>
+            @include('components.pilih-wilayah')
             <div class="form-group">
                 <label class="form-label" for="nama_ketum">Nama Ketua Umum</label>
                 <input type="text" id="nama_ketum" name="nama_ketum" class="form-control" value="{{ old('nama_ketum') }}">

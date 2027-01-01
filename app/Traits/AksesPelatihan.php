@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Auth;
  *
  * - Super Admin : semua data
  * - Admin       : hanya pelatihan yang ia buat
+ * - Admin Wilayah : juga MELIHAT dan MENGUNDUH pelatihan daerah di provinsinya,
+ *                   lewat bolehLihatPelatihan(). Untuk mengubah data tetap
+ *                   memakai bolehAksesPelatihan(), jadi pasti ditolak
  * - IOT/MOG/Observer : hanya pelatihan tempat ia ditugaskan
  *
  * Data milik orang lain dijawab 404, bukan 403, supaya tidak ketahuan
@@ -39,6 +42,26 @@ trait AksesPelatihan
         }
 
         return false;
+    }
+
+    /** Pelatihan ini dibuat oleh daerah yang dibina admin wilayah yang sedang masuk. */
+    protected function wilayahMembina(?Pelatihan $pelatihan): bool
+    {
+        $user = Auth::user();
+
+        return $pelatihan && $pelatihan->admin_id && $user?->isWilayah()
+            && $user->daerahBinaan()->whereKey($pelatihan->admin_id)->exists();
+    }
+
+    /** Hanya untuk melihat dan mengunduh. Jangan dipakai sebelum mengubah data. */
+    protected function bolehLihatPelatihan(?Pelatihan $pelatihan): bool
+    {
+        return $this->bolehAksesPelatihan($pelatihan) || $this->wilayahMembina($pelatihan);
+    }
+
+    protected function pastikanBolehLihat(?Pelatihan $pelatihan): void
+    {
+        abort_unless($this->bolehLihatPelatihan($pelatihan), 404);
     }
 
     protected function pastikanAksesPelatihan(?Pelatihan $pelatihan): void

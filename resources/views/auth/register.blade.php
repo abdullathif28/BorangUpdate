@@ -20,7 +20,7 @@
         .form-label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
         .form-control { width: 100%; padding: 10px 14px; border: 1.5px solid #d1d5db; border-radius: 9px; font-size: 14px; outline: none; transition: all 0.2s; font-family: 'Plus Jakarta Sans', sans-serif; }
         .form-control:focus { border-color: #1c4378; box-shadow: 0 0 0 3px rgba(28,67,120,0.1); }
-        .form-select { appearance: none; background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 10px center; background-size: 16px; }
+        .form-select { appearance: none; background-color: #fff; background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 10px center; background-size: 16px; }
         .error { color: #dc2626; font-size: 12px; margin-top: 4px; }
         .btn-submit { width: 100%; padding: 13px; background: #1c4378; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; font-family: 'Plus Jakarta Sans', sans-serif; margin-top: 8px; }
         .btn-submit:hover { background: #163660; }
@@ -51,28 +51,15 @@
             @endif
             <form method="POST" action="{{ route('register.perform') }}">
                 @csrf
-                <div class="grid-2">
-                    <div class="form-group">
-                        <label class="form-label">Tingkat Pimpinan <span style="color:red">*</span></label>
-                        <select name="tingkat_pimpinan" class="form-control form-select" required>
-                            <option value="">-- Pilih --</option>
-                            <option value="Wilayah" {{ old('tingkat_pimpinan') === 'Wilayah' ? 'selected' : '' }}>Pimpinan Wilayah</option>
-                            <option value="Daerah" {{ old('tingkat_pimpinan') === 'Daerah' ? 'selected' : '' }}>Pimpinan Daerah</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Nama Pimpinan <span style="color:red">*</span></label>
-                        <input type="text" name="nama_pimpinan" class="form-control" value="{{ old('nama_pimpinan') }}" placeholder="Cth: PD IPM Brebes" required>
-                    </div>
-                </div>
+                @include('components.pilih-wilayah')
                 <div class="form-group">
                     <label class="form-label">Nama Ketua Umum <span style="color:red">*</span></label>
                     <input type="text" name="nama_ketum" class="form-control" value="{{ old('nama_ketum') }}" placeholder="Nama lengkap ketua umum" required>
                 </div>
                 <div class="grid-2">
                     <div class="form-group">
-                        <label class="form-label">Email Daerah <span style="color:red">*</span></label>
-                        <input type="email" name="email" class="form-control" value="{{ old('email') }}" placeholder="email@daerah.com" required>
+                        <label class="form-label">Email <span style="color:red">*</span></label>
+                        <input type="email" name="email" class="form-control" value="{{ old('email') }}" placeholder="nama@contoh.com" required>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Nomor HP <span style="color:red">*</span></label>
