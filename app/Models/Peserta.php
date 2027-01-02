@@ -17,6 +17,45 @@ class Peserta extends Model
         'nomor_hp', 'moto_hidup', 'pelatihan_id', 'pretest', 'posttest',
     ];
 
+    /** Tempat berbayar: diisi saat mendaftar, dilepas kalau dihapus sebelum dinilai. */
+    protected static function booted(): void
+    {
+        $isi = function (Peserta $p) {
+            if ($p->tagihan_id === null && $p->pelatihan_id) {
+                Tagihan::where('pelatihan_id', $p->pelatihan_id)->where('status', 'lunas')->orderBy('id')->get()->each->isiTempat();
+            }
+        };
+        static::created($isi);
+        static::restored($isi);
+        static::deleting(function (Peserta $p) {
+            if ($p->tagihan_id === null) {
+                return;
+            }
+            if ($p->isForceDeleting()) {
+                // Hanya sampai di sini kalau sudah dinilai, jadi tempatnya sudah terpakai
+                if ($p->punyaNilai()) {
+                    Tagihan::whereKey($p->tagihan_id)->increment('hangus');
+                }
+            } elseif (!$p->punyaNilai()) {
+                \Illuminate\Support\Facades\DB::table('peserta')->where('id', $p->id)->update(['tagihan_id' => null]);
+                $p->tagihan_id = null;
+                $p->syncOriginalAttribute('tagihan_id');
+            }
+        });
+        static::deleted(function (Peserta $p) {
+            // Tempat yang baru kosong langsung dipakai peserta yang masih menunggu
+            if ($p->pelatihan_id) {
+                Tagihan::where('pelatihan_id', $p->pelatihan_id)->where('status', 'lunas')->orderBy('id')->get()->each->isiTempat();
+            }
+        });
+    }
+
+    public function punyaNilai(): bool
+    {
+        return $this->observasiProses()->exists() || $this->observasiPendalaman()->exists() || $this->observasiImamah()->exists()
+            || $this->observasiGames()->exists() || $this->hafalanNilai()->exists() || $this->pretest !== null || $this->posttest !== null;
+    }
+
     public function hafalanNilai()
     {
         return $this->hasMany(HafalanNilai::class, 'peserta_id');

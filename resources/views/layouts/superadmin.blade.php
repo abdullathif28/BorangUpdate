@@ -491,6 +491,11 @@
                     <div class="nav-icon"><i class="fas fa-user-tag"></i></div> <span>Tim Penilai</span>
                 </a>
             </div>
+            <div class="nav-item">
+                <a href="{{ route('bendahara.beranda') }}">
+                    <div class="nav-icon"><i class="fas fa-wallet"></i></div> <span>Keuangan</span>
+                </a>
+            </div>
             <div class="nav-section-title">Akun</div>
             <div class="nav-item">
                 <a href="{{ route('profile') }}" class="{{ request()->routeIs('profile') ? 'active' : '' }}">
@@ -538,7 +543,7 @@
         @if(session('success'))
             <div class="alert alert-success">
                 <i class="fas fa-circle-check" style="font-size: 16px;"></i>
-                <span>{!! session('success') !!}</span>
+                <span>{!! str_replace(['&lt;strong&gt;', '&lt;/strong&gt;'], ['<strong>', '</strong>'], e(session('success'), false)) !!}</span>
             </div>
         @endif
         @if(session('error'))

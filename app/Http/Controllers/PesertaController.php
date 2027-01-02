@@ -34,10 +34,11 @@ class PesertaController extends Controller
         $peserta = Peserta::with(KelengkapanNilai::MUAT)->where('pelatihan_id', $pelatihan->id)->orderBy('nama')->get();
         $kurang  = KelengkapanNilai::periksa($pelatihan, $peserta);
         $sampah  = Peserta::onlyTrashed()->where('pelatihan_id', $pelatihan->id)->count();
+        $tahan   = $pelatihan->pesertaTertahan($peserta);
         // Nama yang muncul lebih dari sekali, mungkin orang yang sama mendaftar dua kali
         $ganda   = $peserta->groupBy(fn ($p) => Peserta::namaBaku($p->nama))->filter(fn ($g) => $g->count() > 1)->flatten()->pluck('id')->flip();
 
-        return view('peserta.index', compact('peserta', 'pelatihan', 'allPelatihan', 'kurang', 'sampah', 'ganda'));
+        return view('peserta.index', compact('peserta', 'pelatihan', 'allPelatihan', 'kurang', 'sampah', 'ganda', 'tahan'));
     }
 
     /**

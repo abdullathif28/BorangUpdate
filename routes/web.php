@@ -3,7 +3,9 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\BendaharaController;
 use App\Http\Controllers\PantauController;
+use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\LoginController;
@@ -63,8 +65,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [HomeController::class, 'index'])->name('home');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-    // Akun Saya: ganti password dan verifikasi email (Admin & Super Admin)
-    Route::middleware('role:admin,superadmin')->group(function () {
+    // Akun Saya: ganti password dan verifikasi email
+    Route::middleware('role:admin,superadmin,bendahara')->group(function () {
         Route::get('/profile', [UserProfileController::class, 'show'])->name('profile');
         Route::post('/profile', [UserProfileController::class, 'updatePassword'])->name('profile.update');
         Route::post('/profile/email', [UserProfileController::class, 'kirimKodeEmail'])->name('profile.email.kirim');
@@ -103,16 +105,48 @@ Route::middleware('auth')->group(function () {
 
         // User management
         Route::get('/users', [SuperadminController::class, 'userIndex'])->name('user.index');
+        Route::get('/users/bendahara', [SuperadminController::class, 'bendaharaCreate'])->name('user.bendahara');
+        Route::post('/users/bendahara', [SuperadminController::class, 'bendaharaStore'])->name('user.bendahara.store');
         Route::get('/users/create', [SuperadminController::class, 'userCreate'])->name('user.create');
         Route::post('/users', [SuperadminController::class, 'userStore'])->name('user.store');
         Route::delete('/users/{id}', [SuperadminController::class, 'userDestroy'])->name('user.destroy');
     });
 
     // ============================================================
+    // BENDAHARA ROUTES: Super Admin hanya melihat, yang bertindak hanya Bendahara
+    // ============================================================
+    Route::prefix('bendahara')->name('bendahara.')->middleware('role:bendahara,superadmin')->group(function () {
+        Route::get('/', [BendaharaController::class, 'beranda'])->name('beranda');
+        Route::get('/tagihan', [BendaharaController::class, 'tagihan'])->name('tagihan');
+        Route::get('/tagihan/unduh', [BendaharaController::class, 'unduh'])->name('unduh');
+        Route::get('/pelatihan', [BendaharaController::class, 'pelatihan'])->name('pelatihan');
+        Route::get('/pengaturan', [BendaharaController::class, 'pengaturan'])->name('pengaturan');
+        Route::get('/riwayat', [BendaharaController::class, 'riwayat'])->name('riwayat');
+
+        Route::middleware('role:bendahara')->group(function () {
+            Route::patch('/tagihan/{id}/konfirmasi', [BendaharaController::class, 'konfirmasi'])->name('konfirmasi');
+            Route::patch('/tagihan/{id}/tolak', [BendaharaController::class, 'tolak'])->name('tolak');
+            Route::patch('/pelatihan/{id}/akses', [BendaharaController::class, 'akses'])->name('akses');
+            Route::delete('/pelatihan/{id}/akses', [BendaharaController::class, 'tutupAkses'])->name('tutup-akses');
+            Route::patch('/pelatihan/{id}/bebas', [BendaharaController::class, 'bebaskan'])->name('bebas');
+            Route::post('/pengaturan', [BendaharaController::class, 'simpanPengaturan'])->name('pengaturan.simpan');
+            Route::post('/saklar', [BendaharaController::class, 'saklar'])->name('saklar');
+        });
+    });
+    Route::get('/pembayaran/{id}/bukti', [PembayaranController::class, 'lihatBukti'])->whereNumber('id')->name('pembayaran.bukti.lihat')->middleware('role:admin,superadmin,bendahara');
+    Route::get('/pembayaran/qris', [PembayaranController::class, 'gambarQris'])->name('pembayaran.qris')->middleware('role:admin,superadmin,bendahara');
+
+    // ============================================================
     // ADMIN ROUTES
     // ============================================================
     Route::middleware('role:admin,superadmin')->group(function () {
         Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+
+        // Pembayaran pelatihan
+        Route::get('/pembayaran', [PembayaranController::class, 'index'])->name('pembayaran.index');
+        Route::post('/pembayaran/buat/{pelatihanId}', [PembayaranController::class, 'buat'])->whereNumber('pelatihanId')->name('pembayaran.buat');
+        Route::post('/pembayaran/{id}/bukti', [PembayaranController::class, 'bukti'])->whereNumber('id')->name('pembayaran.bukti');
+        Route::delete('/pembayaran/{id}', [PembayaranController::class, 'batal'])->whereNumber('id')->name('pembayaran.batal');
 
         // Pantauan Admin Wilayah: hanya melihat dan mengunduh
         Route::get('/pantau', [PantauController::class, 'index'])->name('pantau.index');

@@ -20,12 +20,12 @@
             $k = implode(', ', $kurang['peserta'][$p->id] ?? []); $rata = $p->averageRaportScore();
             $nilai = ['Pretest' => $p->pretest, 'Posttest' => $p->posttest, 'Hafalan' => $p->hafalanNilai->isEmpty() ? null : $p->hafalanScore(), 'Materi' => $p->observasiProsesAverage(), 'Pendalaman' => $p->observasiPendalamanAverage(), 'Imamah' => $p->observasiImamahAverage(), 'Games' => $p->observasiGamesAverage()];
         @endphp
-        <tr data-kurang="{{ $k }}" data-nama="{{ $p->nama }}">
-            <td><label class="pilih-p"><input type="checkbox" form="cetak" name="ids[]" value="{{ $p->id }}"><span>{{ $p->nama }}<span class="sub">{{ $p->asal_pimpinan }}</span></span></label></td>
+        <tr data-kurang="{{ $k }}" data-nama="{{ $p->nama }}" @isset($tahan[$p->id]) data-tahan @endisset>
+            <td><label class="pilih-p"><input type="checkbox" form="cetak" name="ids[]" value="{{ $p->id }}" @isset($tahan[$p->id]) disabled @endisset><span>{{ $p->nama }}<span class="sub">{{ $p->asal_pimpinan }}</span></span></label></td>
             @foreach($nilai as $n => $v)<td data-l="{{ $n }}" class="ang">{{ $angka($v) }}</td>@endforeach
             <td data-l="Rata-rata" class="ang"><strong>{{ $rata > 0 ? $rata : '-' }}</strong></td>
             <td data-l="Predikat"><span>@if($rata > 0){{ $p->predikatRaport() }}<span class="sub">{{ $p->keteranganBimbingan() }}</span>@else Belum ada nilai @endif @if($k)<span class="sub belum-l">Belum: {{ $k }}</span>@endif</span></td>
-            <td class="aksi-sel"><div class="aksi"><a class="tmb" href="{{ route('syahadah.export', $p->id) }}">Syahadah</a><a class="tmb" href="{{ route('raport.export', $p->id) }}">Raport</a></div></td>
+            <td class="aksi-sel"><div class="aksi">@isset($tahan[$p->id])<span class="sub">Belum dibayar</span>@else <a class="tmb" href="{{ route('syahadah.export', $p->id) }}">Syahadah</a><a class="tmb" href="{{ route('raport.export', $p->id) }}">Raport</a> @endisset</div></td>
         </tr>
     @endforeach
     </tbody>

@@ -67,7 +67,7 @@ class ObservasiPendalamanController extends Controller
             return back()->with('error', 'Data tidak valid untuk pelatihan ini.');
         }
 
-        \App\Models\Pelatihan::find($item->pelatihan_id)?->tolakJikaTerkunci();
+        \App\Models\Pelatihan::find($item->pelatihan_id)?->tolakJikaNilaiTerkunci();
 
         if ($request->has('absensi')) {
             // Peserta atau item di luar pelatihan ini diabaikan

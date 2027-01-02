@@ -54,9 +54,10 @@ class RekapitulasiController extends Controller
 
         $peserta = $peserta->sortByDesc(fn($p) => $p->rata_akhir)->values();
         $kurang  = KelengkapanNilai::periksa($pelatihan, $peserta);
+        $tahan   = $pelatihan->pesertaTertahan($peserta);
 
         return view('rekapitulasi.rekapitulasi', compact(
-            'kurang', 'peserta', 'materiList', 'pendalamanList', 'imamahList', 'gamesList', 'pelatihan', 'allPelatihan'
+            'kurang', 'tahan', 'peserta', 'materiList', 'pendalamanList', 'imamahList', 'gamesList', 'pelatihan', 'allPelatihan'
         ));
     }
 
@@ -85,7 +86,7 @@ class RekapitulasiController extends Controller
             if (!$peserta || !$this->bolehAksesPelatihan($peserta->pelatihan)) {
                 continue;
             }
-            $peserta->pelatihan?->tolakJikaTerkunci();
+            $peserta->pelatihan?->tolakJikaNilaiTerkunci();
 
             // Kosong berarti belum diisi, dan tidak ikut dihitung. Angka 0 berarti memang mendapat 0
             $baru = ['pretest' => is_numeric($nilaiPre) ? (float) $nilaiPre : null];
@@ -139,6 +140,7 @@ class RekapitulasiController extends Controller
     {
         $peserta = Peserta::with('pelatihan')->findOrFail($id);
         $this->pastikanBolehLihat($peserta->pelatihan);
+        SyahadahController::tolakJikaDitahan($peserta);
 
         // Selalu pakai pelatihan milik peserta itu sendiri, bukan pelatihan yang sedang dipilih
         $pelatihan = $peserta->pelatihan;

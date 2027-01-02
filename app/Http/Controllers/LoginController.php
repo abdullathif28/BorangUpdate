@@ -76,6 +76,7 @@ class LoginController extends Controller
         return match($user->role) {
             'superadmin' => redirect()->route('superadmin.dashboard'),
             'admin'      => redirect()->route('admin.dashboard'),
+            'bendahara'  => redirect()->route('bendahara.beranda'),
             'iot'        => redirect()->route('keaktifan.imamah.index'),
             'mog'        => redirect()->route('keaktifan.games.index'),
             'observer'   => redirect()->route('keaktifan.index'),

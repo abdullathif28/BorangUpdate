@@ -1,17 +1,22 @@
 {{-- Kotak unduh syahadah dan raport, untuk Data Peserta dan Pantau Daerah. Baris tabelnya butuh data-nama, data-kurang, dan kotak .pilih-p --}}
-@php $jmlKurang = count($kurang['peserta']); @endphp
+@php $jmlKurang = count($kurang['peserta']); $jmlTahan = count($tahan ?? []); $bisa = $peserta->count() - $jmlTahan; @endphp
+@if($jmlTahan)<p class="alert alert-warning">Syahadah dan raport {{ $jmlTahan }} peserta ditahan karena belum dibayar.</p>@endif
+@if($bisa > 0)
 <form method="POST" action="{{ route('cetak.banyak', $pelatihan->id) }}" id="cetak" class="papan isi cetak" data-semua="{{ implode(', ', $kurang['semua']) }}">
     @csrf<input type="hidden" name="tanda">
-    <div><strong id="cetakTeks">Unduh semua, {{ $peserta->count() }} peserta</strong><span class="sub" id="cetakSub">Jadi satu PDF siap cetak. Kalau hanya butuh beberapa, centang namanya di bawah.</span></div>
+    <div><strong id="cetakTeks">Unduh semua, {{ $bisa }} peserta</strong><span class="sub" id="cetakSub">Jadi satu PDF siap cetak. Kalau hanya butuh beberapa, centang namanya di bawah.</span></div>
     <button class="tmb utama besar" name="jenis" value="syahadah">Unduh syahadah</button>
     <button class="tmb besar" name="jenis" value="raport">Unduh raport</button>
 </form>
+@endif
 @if($kurang['semua'])<p class="alert alert-warning">Belum diisi untuk siapa pun: {{ implode(', ', $kurang['semua']) }}. Abaikan kalau memang tidak dipakai di pelatihan ini.</p>@endif
 @isset($sisipan){{ $sisipan }}@endisset
+@if($bisa > 0)
 <div class="saring">
     <label><input type="checkbox" id="pilihSemua"> Centang semua</label>
     @if($jmlKurang)<label><input type="checkbox" id="saringKurang"> Hanya yang nilainya belum lengkap ({{ $jmlKurang }})</label>@endif
 </div>
+@endif
 @push('styles')
 <style>
 .kepala-aksi{display:flex;gap:10px;flex-wrap:wrap}.cetak{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.cetak>div{flex:1 1 300px;min-width:0;margin-right:8px}
@@ -26,7 +31,7 @@
 <script>
 (function () {
     const f = document.getElementById('cetak'); if (!f) return;
-    const baris = [...document.querySelectorAll('tr[data-nama]')], kotak = tr => tr.querySelector('.pilih-p input');
+    const baris = [...document.querySelectorAll('tr[data-nama]:not([data-tahan])')], kotak = tr => tr.querySelector('.pilih-p input');
     const semua = document.getElementById('pilihSemua'), saring = document.getElementById('saringKurang');
     const teks = document.getElementById('cetakTeks'), sub = document.getElementById('cetakSub'), asal = [teks.textContent, sub.textContent];
     const tampil = () => baris.filter(tr => !tr.hidden), pilih = () => baris.filter(tr => kotak(tr).checked);
@@ -37,7 +42,7 @@
         semua.checked = n > 0 && t.every(tr => kotak(tr).checked); semua.indeterminate = n > 0 && !semua.checked;
     }
     semua.addEventListener('change', () => { tampil().forEach(tr => { kotak(tr).checked = semua.checked; }); segar(); });
-    if (saring) saring.addEventListener('change', () => { baris.forEach(tr => { tr.hidden = saring.checked && !tr.dataset.kurang; if (tr.hidden) kotak(tr).checked = false; }); segar(); });
+    if (saring) saring.addEventListener('change', () => { document.querySelectorAll('tr[data-nama]').forEach(tr => { tr.hidden = saring.checked && !tr.dataset.kurang; if (tr.hidden) kotak(tr).checked = false; }); segar(); });
     document.addEventListener('change', e => { if (e.target.closest('.pilih-p')) segar(); });
     addEventListener('pageshow', segar);
 

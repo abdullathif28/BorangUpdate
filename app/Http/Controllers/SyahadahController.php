@@ -25,6 +25,7 @@ class SyahadahController extends Controller
         $peserta = Peserta::with(array_merge(['pelatihan'], KelengkapanNilai::MUAT))->findOrFail($pesertaId);
 
         $this->pastikanBolehLihat($peserta->pelatihan);
+        self::tolakJikaDitahan($peserta);
 
         return $this->dataPeserta($peserta);
     }
@@ -110,8 +111,10 @@ class SyahadahController extends Controller
             ->where('pelatihan_id', $pelatihan->id)
             ->when(!empty($data['ids']), fn ($q) => $q->whereIn('id', $data['ids']))
             ->orderBy('nama')->get();
+        $tahan   = $pelatihan->pesertaTertahan($peserta);
+        $peserta = $peserta->reject(fn ($p) => isset($tahan[$p->id]))->values();
         if ($peserta->isEmpty()) {
-            return back()->with('error', 'Tidak ada peserta yang bisa diunduh.');
+            return back()->with('error', $tahan ? 'Syahadah dan raport peserta ini belum bisa diunduh karena belum dibayar.' : 'Tidak ada peserta yang bisa diunduh.');
         }
         $peserta->each->setRelation('pelatihan', $pelatihan);
 
@@ -131,6 +134,17 @@ class SyahadahController extends Controller
         // Penanda untuk halaman bahwa filenya sudah siap
         return empty($data['tanda']) ? $unduhan
             : $unduhan->withCookie(cookie('unduh_' . $data['tanda'], '1', 2, '/', null, null, false));
+    }
+
+    /** Syahadah dan raport ditahan sampai pesertanya dibayar. */
+    public static function tolakJikaDitahan(Peserta $peserta): void
+    {
+        if ($peserta->pelatihan && $peserta->pelatihan->pesertaTertahan($peserta->newCollection([$peserta]))) {
+            throw new \Illuminate\Http\Exceptions\HttpResponseException(response()->view('pesan', [
+                'judul' => 'Belum bisa diunduh',
+                'isi'   => 'Peserta ini belum dibayar. Syahadah dan raportnya terbuka setelah Bendahara mengonfirmasi pembayarannya.',
+            ], 402));
+        }
     }
 
     private function tanpaPelatihan()

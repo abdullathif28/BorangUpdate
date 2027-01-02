@@ -29,15 +29,15 @@
     @foreach($peserta as $p)
         @php $rata = $p->averageRaportScore(); @endphp
         @php $k = implode(', ', $kurang['peserta'][$p->id] ?? []); @endphp
-        <tr data-kurang="{{ $k }}" data-nama="{{ $p->nama }}">
-            <td><label class="pilih-p"><input type="checkbox" form="cetak" name="ids[]" value="{{ $p->id }}"><span>{{ $p->nama }}<span class="sub">{{ $p->jenis_kelamin }}</span>@if($ganda->has($p->id))<span class="badge bg-warning">Mungkin ganda</span>@endif</span></label></td>
+        <tr data-kurang="{{ $k }}" data-nama="{{ $p->nama }}" @isset($tahan[$p->id]) data-tahan @endisset>
+            <td><label class="pilih-p"><input type="checkbox" form="cetak" name="ids[]" value="{{ $p->id }}" @isset($tahan[$p->id]) disabled @endisset><span>{{ $p->nama }}<span class="sub">{{ $p->jenis_kelamin }}</span>@if($ganda->has($p->id))<span class="badge bg-warning">Mungkin ganda</span>@endif</span></label></td>
             <td data-l="Asal pimpinan">{{ $p->asal_pimpinan }}</td>
             <td data-l="No. HP">{{ $p->nomor_hp ?: '-' }}</td>
             <td data-l="Rata-rata" class="ang">{{ $rata > 0 ? $rata : '-' }}</td>
             <td data-l="Predikat"><span>{{ $rata > 0 ? $p->predikatRaport() . ', ' . $p->keteranganBimbingan() : 'Belum ada nilai' }}@if($k)<span class="sub belum-l">Belum: {{ $k }}</span>@endif</span></td>
             <td class="aksi-sel"><div class="aksi">
-                <a class="tmb" href="{{ route('syahadah.export', $p->id) }}" @if($k) data-konfirmasi="Nilai {{ $p->nama }} belum lengkap" data-isi="Belum ada: {{ $k }}. Syahadah tetap bisa diunduh, tetapi rata-rata dan predikatnya bisa berubah setelah nilainya dilengkapi." data-ya="Tetap unduh" @endif>Syahadah</a>
-                <a class="tmb" href="{{ route('raport.export', $p->id) }}" @if($k) data-konfirmasi="Nilai {{ $p->nama }} belum lengkap" data-isi="Belum ada: {{ $k }}. Raport tetap bisa diunduh, tetapi rata-rata dan predikatnya bisa berubah setelah nilainya dilengkapi." data-ya="Tetap unduh" @endif>Raport</a>
+                @isset($tahan[$p->id])<span class="sub">Belum dibayar</span>@else <a class="tmb" href="{{ route('syahadah.export', $p->id) }}" @if($k) data-konfirmasi="Nilai {{ $p->nama }} belum lengkap" data-isi="Belum ada: {{ $k }}. Syahadah tetap bisa diunduh, tetapi rata-rata dan predikatnya bisa berubah setelah nilainya dilengkapi." data-ya="Tetap unduh" @endif>Syahadah</a>
+                <a class="tmb" href="{{ route('raport.export', $p->id) }}" @if($k) data-konfirmasi="Nilai {{ $p->nama }} belum lengkap" data-isi="Belum ada: {{ $k }}. Raport tetap bisa diunduh, tetapi rata-rata dan predikatnya bisa berubah setelah nilainya dilengkapi." data-ya="Tetap unduh" @endif>Raport</a> @endisset
                 @unless($kunci)
                 <a class="tmb" href="{{ route('peserta.edit', $p->id) }}">Ubah</a>
                 <form method="POST" action="{{ route('peserta.destroy', $p->id) }}" data-konfirmasi="Hapus {{ $p->nama }}?" data-isi="Dipindahkan ke Sampah bersama nilainya, dan masih bisa dipulihkan." data-ya="Hapus" data-bahaya>@csrf @method('DELETE')<button class="tmb hapus">Hapus</button></form>

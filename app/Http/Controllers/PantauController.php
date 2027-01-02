@@ -46,7 +46,7 @@ class PantauController extends Controller
         $peserta   = Peserta::with(KelengkapanNilai::MUAT)->where('pelatihan_id', $pelatihan->id)->orderBy('nama')->get();
         $kurang    = KelengkapanNilai::periksa($pelatihan, $peserta);
 
-        return view('pantau.pelatihan', compact('pelatihan', 'peserta', 'kurang'));
+        return view('pantau.pelatihan', compact('pelatihan', 'peserta', 'kurang') + ['tahan' => $pelatihan->pesertaTertahan($peserta)]);
     }
 
     public function peringkat(int $id)

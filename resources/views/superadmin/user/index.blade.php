@@ -5,7 +5,7 @@
 
 @section('content')
 
-<div class="kepala"><p>{{ $users->total() }} akun.</p><a class="tmb utama besar" href="{{ route('superadmin.user.create') }}">Tambah admin</a></div>
+<div class="kepala"><p>{{ $users->total() }} akun.</p><div class="aksi"><a class="tmb besar" href="{{ route('superadmin.user.bendahara') }}">Tambah Bendahara</a><a class="tmb utama besar" href="{{ route('superadmin.user.create') }}">Tambah admin</a></div></div>
 <div class="papan">
 @if($users->isEmpty())<p class="kosong">Belum ada akun.</p>@else
 <table class="tbl kartu">

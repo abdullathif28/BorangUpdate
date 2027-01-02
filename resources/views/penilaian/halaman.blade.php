@@ -33,7 +33,7 @@
         'item'      => $daftarItem->map(fn($i) => ['id' => $i->id, 'n' => $i->{$j['nama']}])->values(),
         'peserta'   => $peserta->map(fn($p) => ['id' => $p->id, 'n' => $p->nama, 'a' => $p->asal_pimpinan])->values(),
         'nilai'     => (object) $nilai,
-        'kunci'     => $pelatihan->terkunci(),
+        'kunci'     => $pelatihan->nilaiTerkunci(),
     ];
 @endphp
 
@@ -189,6 +189,8 @@
                 galat = ''; tunggu = 0;
             } else if (r.status === 401 || r.status === 419) {
                 berhenti = true; galat = 'Login habis. Muat ulang halaman, nilai akan dikirim lagi';
+            } else if (r.status === 402) {
+                berhenti = true; galat = 'Pelatihan belum dibayar, penilaian tertutup. Nilai tadi aman di perangkat ini';
             } else if (r.status === 423) {
                 berhenti = true; galat = 'Pelatihan sudah dikunci. Nilai tidak tersimpan, muat ulang halaman';
                 Object.keys(antre).forEach(k => delete antre[k]);

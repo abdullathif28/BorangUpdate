@@ -25,4 +25,12 @@
         </p>
     @endif
 </form>
+@if($terpilih && !$terpilih->bebas_biaya && $terpilih->status !== 'pending' && !request()->routeIs('pembayaran.*'))
+@php $bisaBayar = in_array(auth()->user()->role, ['admin', 'superadmin']); @endphp
+@if(!$terpilih->sudahTerbuka())
+<div class="alert alert-warning"><div><strong>Penilaian belum terbuka karena pelatihan ini belum dibayar.</strong> Peserta tetap bisa didaftarkan. @if($bisaBayar)<a href="{{ route('pembayaran.index', ['pelatihan_id' => $terpilih->id]) }}">Buka Pembayaran</a>@else Hubungi admin pelatihan Anda.@endif</div></div>
+@elseif($terpilih->aksesDarurat() && !$terpilih->tagihan()->where('status', 'lunas')->exists())
+<div class="alert alert-warning"><div>Akses sementara dari Bendahara, berlaku sampai {{ $terpilih->akses_sampai->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB. @if($bisaBayar)<a href="{{ route('pembayaran.index', ['pelatihan_id' => $terpilih->id]) }}">Lunasi pembayaran</a> sebelum itu, supaya penilaian tidak tertutup lagi.@endif</div></div>
+@endif
+@endif
 @endif

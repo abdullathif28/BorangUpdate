@@ -93,6 +93,7 @@ class User extends Authenticatable
             ->whereNotNull('kode_provinsi')->where('kode_provinsi', $this->kode_provinsi);
     }
 
+    public function isBendahara(): bool  { return $this->role === 'bendahara'; }
     public function isIOT(): bool        { return $this->role === 'iot'; }
     public function isMOG(): bool        { return $this->role === 'mog'; }
     public function isObserver(): bool   { return $this->role === 'observer'; }
@@ -104,6 +105,7 @@ class User extends Authenticatable
         return match($this->role) {
             'superadmin' => 'Super Admin',
             'admin'      => 'Admin',
+            'bendahara'  => 'Bendahara',
             'iot'        => 'Imam of Trainer (IOT)',
             'mog'        => 'Master of Games (MOG)',
             'observer'   => 'Observer',

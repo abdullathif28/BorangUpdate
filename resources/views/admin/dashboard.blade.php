@@ -20,7 +20,7 @@
             <p>{{ $pa->tempat_pelatihan }}, {{ $pa->getTanggalFormatted() }}. {{ $pa->pesertas->count() }} peserta.</p>
         </div>
         <div class="aksi">
-            <a class="tmb utama" href="{{ route('keaktifan.index', ['pelatihan_id' => $pa->id]) }}">Mulai menilai</a>
+            @if($pa->sudahTerbuka())<a class="tmb utama" href="{{ route('keaktifan.index', ['pelatihan_id' => $pa->id]) }}">Mulai menilai</a>@else<a class="tmb utama" href="{{ route('pembayaran.index', ['pelatihan_id' => $pa->id]) }}">Bayar untuk membuka penilaian</a>@endif
             <a class="tmb" href="{{ route('peserta.index', ['pelatihan_id' => $pa->id]) }}">Peserta</a>
             <a class="tmb" href="{{ route('pelatihan.show', $pa->id) }}">Detail</a>
         </div>

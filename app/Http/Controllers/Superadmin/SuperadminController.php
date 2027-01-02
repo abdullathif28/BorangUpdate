@@ -257,6 +257,26 @@ class SuperadminController extends Controller
         return redirect()->route('superadmin.user.index')->with('success', 'Akun admin berhasil dibuat dan langsung aktif.');
     }
 
+    public function bendaharaCreate()
+    {
+        return view('superadmin.user.bendahara');
+    }
+
+    public function bendaharaStore(Request $request)
+    {
+        $request->validate([
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|max:255|unique:users',
+            'password' => 'required|string|min:8|max:72|confirmed',
+        ]);
+        User::create([
+            'name' => $request->name, 'username' => User::usernameUnik($request->name), 'email' => $request->email,
+            'password' => $request->password, 'role' => 'bendahara', 'status' => 'approved',
+        ]);
+
+        return redirect()->route('superadmin.user.index')->with('success', 'Akun Bendahara dibuat dan langsung aktif.');
+    }
+
     public function userDestroy($id)
     {
         // Akun Super Admin tidak bisa dihapus dari sini

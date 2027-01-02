@@ -433,7 +433,7 @@
             <div class="brand-icon">@include('layouts._logo')</div>
             <div class="brand-text">
                 <h6>Borang Digital</h6>
-                <div class="pimpinan">{{ auth()->user()->nama_pimpinan ?? (auth()->user()->isSubRole() ? auth()->user()->getRoleLabel() : 'Admin Panel') }}</div>
+                <div class="pimpinan">{{ auth()->user()->nama_pimpinan ?? (auth()->user()->isSubRole() || auth()->user()->isBendahara() ? auth()->user()->getRoleLabel() : 'Admin Panel') }}</div>
             </div>
         </div>
         
@@ -450,12 +450,33 @@
                 request()->routeIs('peserta.*')      => 'Data Peserta',
                 request()->routeIs('hafalan.*')      => 'Hafalan',
                 request()->routeIs('admin.subrole.*') => 'Tim Penilai',
+                request()->routeIs('pembayaran.*')   => 'Pembayaran',
+                request()->routeIs('bendahara.*')    => 'Bendahara',
                 request()->routeIs('pantau.*')       => 'Pantau Daerah',
                 request()->routeIs('profile')        => 'Akun Saya',
                 default                              => 'Beranda',
             };
         @endphp
         <nav class="sidebar-nav">
+            @if($peran === 'bendahara' || ($peran === 'superadmin' && request()->routeIs('bendahara.*')))
+            <div class="nav-section-title">Keuangan</div>
+            @php $perluPeriksa = \App\Models\Tagihan::where('status', 'diperiksa')->count(); @endphp
+            @foreach([['beranda', 'Beranda', 'fa-gauge-high'], ['tagihan', 'Tagihan', 'fa-file-invoice-dollar'], ['pelatihan', 'Akses Pelatihan', 'fa-key'], ['pengaturan', 'Tarif dan QRIS', 'fa-qrcode'], ['riwayat', 'Riwayat', 'fa-clock-rotate-left']] as [$r, $n, $ikon])
+            <div class="nav-item">
+                <a href="{{ route('bendahara.' . $r) }}" class="{{ request()->routeIs('bendahara.' . $r) ? 'active' : '' }}">
+                    <div class="nav-icon"><i class="fas {{ $ikon }}"></i></div> <span>{{ $n }}</span>@if($r === 'beranda' && $perluPeriksa)<span class="badge bg-warning" style="margin-left:auto">{{ $perluPeriksa }}</span>@endif
+                </a>
+            </div>
+            @endforeach
+            @endif
+            @if($peran === 'bendahara')
+            <div class="nav-section-title">Akun</div>
+            <div class="nav-item">
+                <a href="{{ route('profile') }}" class="{{ request()->routeIs('profile') ? 'active' : '' }}">
+                    <div class="nav-icon"><i class="fas fa-user-shield"></i></div> <span>Akun Saya</span>
+                </a>
+            </div>
+            @endif
             @if($pengelola)
             <div class="nav-section-title">Utama</div>
             <div class="nav-item">
@@ -481,7 +502,7 @@
             </div>
             @endif
 
-            <div class="nav-section-title">Penilaian</div>
+            @if($peran !== 'bendahara')<div class="nav-section-title">Penilaian</div>@endif
             @if($pengelola || $peran === 'observer')
             <div class="nav-item">
                 <a href="{{ route('keaktifan.index') }}" class="{{ request()->is('keaktifan', 'keaktifan/keaktifan') ? 'active' : '' }}">
@@ -538,6 +559,13 @@
                     <div class="nav-icon"><i class="fas fa-user-tag"></i></div> Tim Penilai
                 </a>
             </div>
+            @if($peran === 'superadmin' || \App\Models\Pelatihan::where('admin_id', auth()->id())->where(fn ($q) => $q->where('bebas_biaya', false)->orWhereNotNull('bebas_alasan'))->exists())
+            <div class="nav-item">
+                <a href="{{ route('pembayaran.index') }}" class="{{ request()->routeIs('pembayaran.*') ? 'active' : '' }}">
+                    <div class="nav-icon"><i class="fas fa-wallet"></i></div> Pembayaran
+                </a>
+            </div>
+            @endif
 
             <div class="nav-section-title">Akun</div>
             <div class="nav-item">
@@ -553,7 +581,7 @@
                 <div class="user-avatar">{{ strtoupper(mb_substr(auth()->user()->nama_pimpinan ?? auth()->user()->name ?? 'A', 0, 1)) }}</div>
                 <div class="user-details">
                     <h6>{{ auth()->user()->nama_pimpinan ?? auth()->user()->name }}</h6>
-                    <small>{{ auth()->user()->tingkat_pimpinan ?? (auth()->user()->isSubRole() ? auth()->user()->getRoleLabel() : 'Administrator') }}</small>
+                    <small>{{ auth()->user()->tingkat_pimpinan ?? (auth()->user()->isSubRole() ? auth()->user()->getRoleLabel() : (auth()->user()->isBendahara() ? 'Pengelola Borang' : 'Administrator')) }}</small>
                 </div>
             </div>
             <form method="POST" action="{{ route('logout') }}">
@@ -573,7 +601,7 @@
             </div>
         </div>
         <div class="topbar-badge">
-            <i class="fas fa-shield-alt"></i> <span>{{ auth()->user()->isSubRole() ? 'Tim Penilai' : 'Akses Admin' }}</span>
+            <i class="fas fa-shield-alt"></i> <span>{{ auth()->user()->isSubRole() ? 'Tim Penilai' : (auth()->user()->isBendahara() ? 'Bendahara' : 'Akses Admin') }}</span>
         </div>
     </div>
 
@@ -582,7 +610,7 @@
         @if(session('success'))
             <div class="alert alert-success">
                 <i class="fas fa-check-circle"></i> 
-                <div>{!! session('success') !!}</div>
+                <div>{!! str_replace(['&lt;strong&gt;', '&lt;/strong&gt;'], ['<strong>', '</strong>'], e(session('success'), false)) !!}</div>
             </div>
         @endif
         

@@ -22,6 +22,10 @@ class HomeController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
+        if ($user->isBendahara()) {
+            return redirect()->route('bendahara.beranda');
+        }
+
         // Sub-roles: IOT, MOG, Observer - tampilkan dashboard sederhana di layout.app
         return view('dashboard');
     }

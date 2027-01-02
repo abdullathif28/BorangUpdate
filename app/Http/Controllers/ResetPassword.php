@@ -85,7 +85,7 @@ class ResetPassword extends Controller
     private function cariAkun(string $email): ?User
     {
         return User::where('email', $email)
-            ->whereIn('role', ['admin', 'superadmin'])
+            ->whereIn('role', ['admin', 'superadmin', 'bendahara'])
             ->where('status', 'approved')
             ->whereNotNull('email_verified_at')
             ->first();

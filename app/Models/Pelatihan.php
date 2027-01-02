@@ -25,9 +25,25 @@ class Pelatihan extends Model
     protected $casts = [
         'tanggal_mulai'   => 'date',
         'tanggal_selesai' => 'date',
+        'bebas_biaya'     => 'boolean',
+        'akses_cetak'     => 'boolean',
+        'akses_sampai'    => 'datetime',
     ];
 
+    /** Pelatihan baru harus membayar hanya kalau pembayaran sudah dinyalakan Bendahara. */
+    protected static function booted(): void
+    {
+        static::creating(function (Pelatihan $p) {
+            $p->bebas_biaya = !Pengaturan::pembayaranAktif();
+        });
+    }
+
     // ===== RELASI =====
+    public function tagihan()
+    {
+        return $this->hasMany(Tagihan::class);
+    }
+
     public function admin()
     {
         return $this->belongsTo(User::class, 'admin_id');
@@ -194,6 +210,53 @@ class Pelatihan extends Model
         }
 
         return $kode !== '' ? mb_substr($kode, 0, 20) : 'BD';
+    }
+
+    // ===== PEMBAYARAN =====
+    /** Akses sementara dari Bendahara yang masih berlaku. */
+    public function aksesDarurat(): bool
+    {
+        return $this->akses_sampai !== null && $this->akses_sampai->isFuture();
+    }
+
+    /** Penilaian terbuka kalau bebas biaya, sudah ada tagihan lunas, atau diberi akses sementara. */
+    public function sudahTerbuka(): bool
+    {
+        return $this->bebas_biaya || $this->aksesDarurat() || $this->tagihan()->where('status', 'lunas')->exists();
+    }
+
+    /** Nilai hanya bisa dilihat: pelatihannya sudah ditutup, atau belum dibayar. */
+    public function nilaiTerkunci(): bool
+    {
+        return $this->terkunci() || !$this->sudahTerbuka();
+    }
+
+    /** Peserta yang syahadah dan raportnya ditahan karena belum dibayar: [id => 1]. */
+    public function pesertaTertahan($peserta): array
+    {
+        if ($this->bebas_biaya || ($this->aksesDarurat() && $this->akses_cetak)) {
+            return [];
+        }
+        $lunas = $this->tagihan()->where('status', 'lunas')->pluck('id')->flip();
+
+        return $peserta->reject(fn ($p) => $p->tagihan_id !== null && $lunas->has($p->tagihan_id))->pluck('id')->flip()->map(fn () => 1)->all();
+    }
+
+    /** Dipanggil sebelum menyimpan nilai. Mendaftarkan peserta tetap boleh sebelum membayar. */
+    public function tolakJikaNilaiTerkunci(): void
+    {
+        $this->tolakJikaTerkunci();
+        if ($this->sudahTerbuka()) {
+            return;
+        }
+
+        $pesan = 'Penilaian belum terbuka karena pelatihan ini belum dibayar. Lihat menu Pembayaran, atau hubungi Bendahara.';
+
+        throw new \Illuminate\Http\Exceptions\HttpResponseException(
+            request()->expectsJson()
+                ? response()->json(['message' => $pesan], 402)
+                : redirect()->back()->with('error', $pesan)
+        );
     }
 
     /** Pelatihan yang sudah ditutup Super Admin hanya bisa dilihat. */

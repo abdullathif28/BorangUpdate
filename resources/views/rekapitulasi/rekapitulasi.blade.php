@@ -12,7 +12,7 @@
 <p class="kosong">Belum ada peserta di pelatihan ini.</p>
 @else
 @php
-    $kunci = $pelatihan->terkunci();
+    $kunci = $pelatihan->nilaiTerkunci();
     // [judul, daftar sesi, kolom nama, relasi nilai, kolom kunci]
     $kelompok = [
         ['Materi', $materiList, 'nama_materi', 'observasiProses', 'materi_id'],
@@ -58,7 +58,7 @@
                     @endforeach
                     <td class="ang"><strong>{{ $p->rata_akhir }}</strong></td>
                     <td>{{ $p->predikat_akhir }}<span class="sub">{{ in_array($p->predikat_akhir, ['A', 'B', 'C']) ? 'Lulus' : 'Telah mengikuti' }}</span>@if($k)<span class="sub rk-kurang" title="Belum: {{ $k }}">Belum lengkap</span>@endif</td>
-                    <td><a class="tmb" href="{{ route('raport.export', $p->id) }}" @if($k) data-konfirmasi="Nilai {{ $p->nama }} belum lengkap" data-isi="Belum ada: {{ $k }}. Raport tetap bisa diunduh, tetapi rata-rata dan predikatnya bisa berubah setelah nilainya dilengkapi." data-ya="Tetap unduh" @endif>Raport</a></td>
+                    <td>@isset($tahan[$p->id])<span class="sub">Belum dibayar</span>@else <a class="tmb" href="{{ route('raport.export', $p->id) }}" @if($k) data-konfirmasi="Nilai {{ $p->nama }} belum lengkap" data-isi="Belum ada: {{ $k }}. Raport tetap bisa diunduh, tetapi rata-rata dan predikatnya bisa berubah setelah nilainya dilengkapi." data-ya="Tetap unduh" @endif>Raport</a> @endisset</td>
                 </tr>
             @endforeach
             </tbody>

@@ -13,7 +13,7 @@
 @elseif($peserta->isEmpty())
 <p class="kosong">Belum ada peserta di pelatihan ini.</p>
 @else
-@php $kunci = $pelatihan->terkunci(); $jml = $ayat->count(); @endphp
+@php $kunci = $pelatihan->nilaiTerkunci(); $jml = $ayat->count(); @endphp
 <div class="kepala"><p>Ketuk ayat yang sudah dihafal. Hafal semua {{ $jml }} ayat bernilai 100.</p></div>
 <form action="{{ route('hafalan.store') }}" method="POST" id="hf">
     @csrf

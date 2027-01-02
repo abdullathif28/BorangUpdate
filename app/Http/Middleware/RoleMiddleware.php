@@ -20,10 +20,10 @@ class RoleMiddleware
         }
 
         // Check account status for admin and sub-roles
-        if (in_array($user->role, ['admin', 'iot', 'mog', 'observer']) && $user->status !== 'approved') {
+        if (in_array($user->role, ['admin', 'bendahara', 'iot', 'mog', 'observer']) && $user->status !== 'approved') {
             auth()->logout();
-            $msg = $user->role === 'admin'
-                ? 'Akun Anda belum disetujui oleh Super Admin.'
+            $msg = in_array($user->role, ['admin', 'bendahara'])
+                ? 'Akun Anda belum disetujui atau sudah dinonaktifkan Super Admin.'
                 : 'Akun tim Anda tidak aktif. Hubungi admin.';
             return redirect('/login')->with('error', $msg);
         }
